@@ -1,5 +1,9 @@
-\documentclass[9pt, a4paper, notitlepage]{extreport}
+\documentclass[9pt,landscape, a4paper, notitlepage]{extreport}
 \usepackage{kactlpkg}
+\usepackage{pgfpages}
+\pgfpagesuselayout{2 on 1}[a4paper, border shrink=0mm]
+\usepackage{geometry}
+\geometry{left=0.5cm, right=0.5cm, top=0.75cm, bottom=0.5cm, headsep=0.1cm, footskip=0cm}
 \kactlcontentdir{content}
 
 \university{KTH}{KTH Royal Institute of Technology}{kth}
@@ -9,7 +13,7 @@
 % \enablecolors
 
 \begin{document}
-	\maketeampage
+	%\maketeampage
 	% Small KACTL header on the first page:
 	% \maketitle{``One Last Time'' Edition}{\today}
 	\begin{multicols*}{3}
@@ -17,9 +21,6 @@
 	% Table of contents, without subsections:
 	\setcounter{tocdepth}{0}
 	\tableofcontents
-
-	\kactlchapter{contest}
-	\kactlchapter{math}
 	\kactlchapter{data-structures}
 	\kactlchapter{numerical}
 	\kactlchapter{number-theory}
