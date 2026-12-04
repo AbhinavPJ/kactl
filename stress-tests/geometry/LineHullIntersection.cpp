@@ -35,8 +35,10 @@ struct Point<double> {
 #include "../../content/geometry/ConvexHull.h"
 #include "../../content/geometry/LineHullIntersection.h"
 
-int segmentIntersection(const P& s1, const P& e1,
-		const P& s2, const P& e2, Point<double>& r1, Point<double>& r2) {
+using TestPoint = Point<long long>;
+
+int segmentIntersection(const TestPoint& s1, const TestPoint& e1,
+		const TestPoint& s2, const TestPoint& e2, Point<double>& r1, Point<double>& r2) {
 	if (e1==s1) {
 		if (e2==s2) {
 			if (e1==e2) { r1 = e1; return 1; } //all equal
@@ -44,7 +46,7 @@ int segmentIntersection(const P& s1, const P& e1,
 		} else return segmentIntersection(s2,e2,s1,e1,r1,r2);//swap
 	}
 	//segment directions and separation
-	P v1 = e1-s1, v2 = e2-s2, d = s2-s1;
+	TestPoint v1 = e1-s1, v2 = e2-s2, d = s2-s1;
 	auto a = v1.cross(v2), a1 = v1.cross(d), a2 = v2.cross(d);
 	if (a == 0) { //if parallel
 		auto b1=s1.dot(v1), c1=e1.dot(v1),
@@ -69,16 +71,16 @@ int main() {
 		// cout<<endl;
 		// cout<<"it: "<<it<<endl;
 		int N = rand() % 15;
-		vector<P> ps2;
+		vector<TestPoint> ps2;
 		rep(i,0,N) ps2.emplace_back(rand() % 20 - 10, rand() % 20 - 10);
-		vector<P> ps = convexHull(ps2);
+		vector<TestPoint> ps = convexHull(ps2);
 		if (ps.empty()) continue;
-		P p{rand() % 20 - 10, rand() % 20 - 10};
-		P q{rand() % 20 - 10, rand() % 20 - 10};
+		TestPoint p{rand() % 20 - 10, rand() % 20 - 10};
+		TestPoint q{rand() % 20 - 10, rand() % 20 - 10};
 
 		N = sz(ps);
 
-		P delta = q - p, farp = p - delta * 50, farq = p + delta * 50;
+		TestPoint delta = q - p, farp = p - delta * 50, farq = p + delta * 50;
 
 		auto res = lineHull(p, q, ps);
 		pii r = {res[0], res[1]};

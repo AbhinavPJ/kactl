@@ -13,11 +13,10 @@
  */
 #pragma once
 
-typedef unsigned long long ull;
 struct FastMod {
-	ull b, m;
-	FastMod(ull b) : b(b), m(-1ULL / b) {}
-	ull reduce(ull a) { // a % b + (0 or b)
-		return a - (ull)((__uint128_t(m) * a) >> 64) * b;
-	}
+  unsigned long long b, m;
+  FastMod(unsigned long long b) : b(b), m(-1ULL / b) {}
+  unsigned long long reduce(unsigned long long a) { // a % b + (0 or b)
+    return a - (unsigned long long)((__uint128_t(m) * a) >> 64) * b;
+  }
 };

@@ -2,25 +2,28 @@
 \usepackage{kactlpkg}
 \kactlcontentdir{content}
 
-\university{KTH}{KTH Royal Institute of Technology}{kth}
-\team{Omogen Heap}{Simon Lindholm, Johan Sannemo, Mårten Wiman}
+\university{IIT Delhi}{Indian Institute of Technology Delhi}{}
+\team{Works on My Machine - IIT Delhi}{Abhinav P J, Rahul Chaudhary, Anish Daruka}
 % \contest{ACM-ICPC World Finals 2017}{May 24, 2017}
-\contest{\ }{\today}
+\contest{KACTL Competitive Programming Reference}{\today}
 % \enablecolors
 
 \begin{document}
 	\maketeampage
 	% Small KACTL header on the first page:
 	% \maketitle{``One Last Time'' Edition}{\today}
-	\begin{multicols*}{3}
+\begin{multicols*}{2}
 	\thispagestyle{fancy}
-	% Table of contents, without subsections:
-	\setcounter{tocdepth}{0}
+	% Detailed index with chapter, section, and algorithm entries.
+	\setcounter{tocdepth}{2}
+	\renewcommand{\contentsname}{Index}
 	\tableofcontents
+	\end{multicols*}
+	\clearpage
 
-	\kactlchapter{contest}
-	\kactlchapter{math}
+\begin{multicols*}{2}
 	\kactlchapter{data-structures}
+	\kactlchapter{math}
 	\kactlchapter{numerical}
 	\kactlchapter{number-theory}
 	\kactlchapter{combinatorial}
@@ -28,9 +31,10 @@
 	\kactlchapter{geometry}
 	\kactlchapter{strings}
 	\kactlchapter{various}
+	\kactlchapter{contest}
 	\end{multicols*}
 
-	\begin{multicols*}{3}
+\begin{multicols*}{2}
 	\kactlchapter{appendix}
 	\end{multicols*}
 \end{document}

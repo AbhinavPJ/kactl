@@ -4,10 +4,11 @@ const ll mod = 1000000007;
 
 #include "../../content/numerical/FastFourierTransformMod.h"
 
-vl simpleConv(vl a, vl b) {
+
+vector<long long> simpleConv(vector<long long> a, vector<long long> b) {
 	if (a.empty() || b.empty()) return {};
 	int s = sz(a) + sz(b) - 1;
-	vl c(s);
+	vector<long long> c(s);
 	rep(i,0,sz(a)) rep(j,0,sz(b))
 		c[i+j] = (c[i+j] + (ll)a[i] * b[j]) % mod;
 	for(auto &x: c) if (x < 0) x += mod;
@@ -23,7 +24,7 @@ int ra() {
 }
 
 int main() {
-	vl a, b;
+	vector<long long> a, b;
 	rep(it,0,6000) {
 		a.resize(ra() % 100);
 		b.resize(ra() % 100);

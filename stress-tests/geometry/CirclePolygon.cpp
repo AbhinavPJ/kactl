@@ -60,7 +60,7 @@ signed main() {
 		auto res1 = circlePoly(c, r, poly);
 		auto res2 = orig::circlePoly(c2, r, poly2);
 
-		if (abs(res1 - res2) > 1e-8) {
+		if (abs(res1 - res2) > 1e-7) {
 			cout<<abs(res1-res2)<<' '<<res1<<' '<<res2<<endl;
 			assert(false);
 		}

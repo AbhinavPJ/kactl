@@ -9,6 +9,21 @@ import getopt
 import subprocess
 
 
+def column_layout(source):
+    # Keep listings together where they fit. Narrow portrait columns hold about
+    # 46 footnotesize, 52 scriptsize, or 64 tiny monospace characters per line.
+    def rendered_lines(width):
+        return sum(max(1, (len(line) + width - 1) // width) for line in source.splitlines())
+
+    if rendered_lines(46) <= 66:
+        return True, ""
+    if rendered_lines(52) <= 83:
+        return True, r", basicstyle=\scriptsize\ttfamily"
+    if rendered_lines(64) <= 100:
+        return True, r", basicstyle=\tiny\ttfamily"
+    return False, ""
+
+
 def escape(input):
     input = input.replace('<', r'\ensuremath{<}')
     input = input.replace('>', r'\ensuremath{>}')
@@ -174,9 +189,16 @@ def processwithcomments(caption, instream, outstream, listingslang):
         if nsource:
             out.append(r"\rightcaption{%s%d lines}" % (hsh, len(nsource.split("\n"))))
         langstr = ", language="+listingslang
-        out.append(r"\begin{lstlisting}[caption={%s}%s]" % (pathescape(caption), langstr))
+        if listingslang == 'C++':
+            nsource = "using namespace std;\n\n" + nsource
+        keep_together, listing_size = column_layout(nsource)
+        if keep_together:
+            out.append(r"\begin{minipage}{\linewidth}")
+        out.append(r"\begin{lstlisting}[caption={%s}%s%s]" % (pathescape(caption), langstr, listing_size))
         out.append(nsource)
         out.append(r"\end{lstlisting}")
+        if keep_together:
+            out.append(r"\end{minipage}")
 
     for line in out:
         print(line, file=outstream)
@@ -186,9 +208,14 @@ def processraw(caption, instream, outstream, listingslang = 'raw'):
         source = instream.read().strip()
         addref(caption, outstream)
         print(r"\rightcaption{%d lines}" % len(source.split("\n")), file=outstream)
-        print(r"\begin{lstlisting}[language=%s,caption={%s}]" % (listingslang, pathescape(caption)), file=outstream)
+        keep_together, listing_size = column_layout(source)
+        if keep_together:
+            print(r"\begin{minipage}{\linewidth}", file=outstream)
+        print(r"\begin{lstlisting}[language=%s,caption={%s}%s]" % (listingslang, pathescape(caption), listing_size), file=outstream)
         print(source, file=outstream)
         print(r"\end{lstlisting}", file=outstream)
+        if keep_together:
+            print(r"\end{minipage}", file=outstream)
     except:
         print(r"\kactlerror{Could not read source.}", file=outstream)
 
@@ -217,13 +244,17 @@ def print_header(data, outstream):
         return
 
     ind = lines.index(until) + 1
-    header_length = len("".join(lines[:ind]))
     def adjust(name):
         return name if name.startswith('.') else name.split('.')[0]
-    output = r"\enspace{}".join(map(adjust, lines[:ind]))
-    font_size = 10
-    if header_length > 150:
-        font_size = 8
+    visible_lines = lines[:ind]
+    truncated = False
+    while visible_lines and sum(len(adjust(name)) for name in visible_lines) + 2 * (len(visible_lines) - 1) > 76:
+        visible_lines.pop(0)
+        truncated = True
+    if truncated:
+        visible_lines.insert(0, r"\ldots")
+    output = r"\enspace{}".join(map(adjust, visible_lines))
+    font_size = 8 if truncated else 10
     output = r"\hspace{3mm}\textbf{" + output + "}"
     output = "\\fontsize{%d}{%d}" % (font_size, font_size) + output
     print(output, file=outstream)

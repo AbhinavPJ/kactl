@@ -13,41 +13,43 @@
  *  for each edge (a,b) {
  *    ed[a].emplace_back(b, eid);
  *    ed[b].emplace_back(a, eid++); }
- *  bicomps([\&](const vi\& edgelist) {...});
+ *  bicomps([\&](const vector<int>\& edgelist) {...});
  * Time: O(E + V)
  * Status: tested during MIPT ICPC Workshop 2017
  */
 #pragma once
 
-vi num, st;
-vector<vector<pii>> ed;
+vector<int> num, st;
+vector<vector<pair<int, int>>> ed;
 int Time;
-template<class F>
-int dfs(int at, int par, F& f) {
-	int me = num[at] = ++Time, top = me;
-	for (auto [y, e] : ed[at]) if (e != par) {
-		if (num[y]) {
-			top = min(top, num[y]);
-			if (num[y] < me)
-				st.push_back(e);
-		} else {
-			int si = sz(st);
-			int up = dfs(y, e, f);
-			top = min(top, up);
-			if (up == me) {
-				st.push_back(e);
-				f(vi(st.begin() + si, st.end()));
-				st.resize(si);
-			}
-			else if (up < me) st.push_back(e);
-			else { /* e is a bridge */ }
-		}
-	}
-	return top;
+template <class F> int dfs(int at, int par, F &f) {
+  int me = num[at] = ++Time, top = me;
+  for (auto [y, e] : ed[at])
+    if (e != par) {
+      if (num[y]) {
+        top = min(top, num[y]);
+        if (num[y] < me)
+          st.push_back(e);
+      } else {
+        int si = static_cast<int>((st).size());
+        int up = dfs(y, e, f);
+        top = min(top, up);
+        if (up == me) {
+          st.push_back(e);
+          f(vector<int>(st.begin() + si, st.end()));
+          st.resize(si);
+        } else if (up < me)
+          st.push_back(e);
+        else { /* e is a bridge */
+        }
+      }
+    }
+  return top;
 }
 
-template<class F>
-void bicomps(F f) {
-	num.assign(sz(ed), 0);
-	rep(i,0,sz(ed)) if (!num[i]) dfs(i, -1, f);
+template <class F> void bicomps(F f) {
+  num.assign(static_cast<int>((ed).size()), 0);
+  for (int i = 0; i < (static_cast<int>((ed).size())); ++i)
+    if (!num[i])
+      dfs(i, -1, f);
 }

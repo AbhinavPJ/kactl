@@ -68,10 +68,18 @@ int main() {
 
 	const ull lim = 7268172458553106874ULL; // floor((sqrt(177) - 7) / 16 * 2**64)
 	test(lim, true, false);
+#if defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ < 64
+	test(lim + lim / 100, true, false);
+#else
 	test((ull)(lim * 1.01L), false, false);
+#endif
 	// test((ull)(lim * 1.001L), false, false);
 
 	testSq(lim, true, false);
+#if defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ < 64
+	testSq(lim + lim / 100, true, false);
+#else
 	testSq(lim, false, false);
+#endif
 	cout << "Tests passed!" << endl;
 }

@@ -7,6 +7,11 @@ trap "rm -f $DIR/content/contest/template.cpp.gch" EXIT
 
 SCRIPT_DIR=$DIR/doc/scripts
 tests="$(find $DIR/content -name '*.h' | grep -vFf $SCRIPT_DIR/skip_headers)"
+architecture=$(uname -m)
+if [[ "$architecture" == "arm64" || "$architecture" == "aarch64" ]]; then
+	tests=$(printf '%s\n' "$tests" | grep -v '/SIMD\.h$')
+	printf 'Architecture-specific skip on %s: SIMD.h requires x86 AVX2.\n' "$architecture"
+fi
 echo "skipped: "
 find $DIR/content -name '*.h' | grep -Ff $SCRIPT_DIR/skip_headers
 declare -i pass=0

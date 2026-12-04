@@ -14,24 +14,25 @@
 
 #include "LCA.h"
 
-typedef vector<pair<int, int>> vpi;
-vpi compressTree(LCA& lca, const vi& subset) {
-	static vi rev; rev.resize(sz(lca.time));
-	vi li = subset, &T = lca.time;
-	auto cmp = [&](int a, int b) { return T[a] < T[b]; };
-	sort(all(li), cmp);
-	int m = sz(li)-1;
-	rep(i,0,m) {
-		int a = li[i], b = li[i+1];
-		li.push_back(lca.lca(a, b));
-	}
-	sort(all(li), cmp);
-	li.erase(unique(all(li)), li.end());
-	rep(i,0,sz(li)) rev[li[i]] = i;
-	vpi ret = {pii(0, li[0])};
-	rep(i,0,sz(li)-1) {
-		int a = li[i], b = li[i+1];
-		ret.emplace_back(rev[lca.lca(a, b)], b);
-	}
-	return ret;
+vector<pair<int, int>> compressTree(LCA &lca, const vector<int> &subset) {
+  static vector<int> rev;
+  rev.resize(static_cast<int>((lca.time).size()));
+  vector<int> li = subset, &T = lca.time;
+  auto cmp = [&](int a, int b) { return T[a] < T[b]; };
+  sort(begin(li), end(li), cmp);
+  int m = static_cast<int>((li).size()) - 1;
+  for (int i = 0; i < (m); ++i) {
+    int a = li[i], b = li[i + 1];
+    li.push_back(lca.lca(a, b));
+  }
+  sort(begin(li), end(li), cmp);
+  li.erase(unique(begin(li), end(li)), li.end());
+  for (int i = 0; i < (static_cast<int>((li).size())); ++i)
+    rev[li[i]] = i;
+  vector<pair<int, int>> ret = {pair<int, int>(0, li[0])};
+  for (int i = 0; i < (static_cast<int>((li).size()) - 1); ++i) {
+    int a = li[i], b = li[i + 1];
+    ret.emplace_back(rev[lca.lca(a, b)], b);
+  }
+  return ret;
 }

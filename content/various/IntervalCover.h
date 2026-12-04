@@ -9,22 +9,22 @@
  */
 #pragma once
 
-template<class T>
-vi cover(pair<T, T> G, vector<pair<T, T>> I) {
-	vi S(sz(I)), R;
-	iota(all(S), 0);
-	sort(all(S), [&](int a, int b) { return I[a] < I[b]; });
-	T cur = G.first;
-	int at = 0;
-	while (cur < G.second) { // (A)
-		pair<T, int> mx = make_pair(cur, -1);
-		while (at < sz(I) && I[S[at]].first <= cur) {
-			mx = max(mx, make_pair(I[S[at]].second, S[at]));
-			at++;
-		}
-		if (mx.second == -1) return {};
-		cur = mx.first;
-		R.push_back(mx.second);
-	}
-	return R;
+template <class T> vector<int> cover(pair<T, T> G, vector<pair<T, T>> I) {
+  vector<int> S(static_cast<int>((I).size())), R;
+  iota(begin(S), end(S), 0);
+  sort(begin(S), end(S), [&](int a, int b) { return I[a] < I[b]; });
+  T cur = G.first;
+  int at = 0;
+  while (cur < G.second) { // (A)
+    pair<T, int> mx = make_pair(cur, -1);
+    while (at < static_cast<int>((I).size()) && I[S[at]].first <= cur) {
+      mx = max(mx, make_pair(I[S[at]].second, S[at]));
+      at++;
+    }
+    if (mx.second == -1)
+      return {};
+    cur = mx.first;
+    R.push_back(mx.second);
+  }
+  return R;
 }

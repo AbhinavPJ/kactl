@@ -64,11 +64,12 @@ int main() {
 	compare(); compare2();
 	assert(modsum((ll)1e18, 1, 2, 3) == (ll)1e18);
 	rep(i,0,50) {
-		ll t = (ll)rand() << 3;
-		ll c = (ll)rand() << 2;
-		ll k = (ll)rand() << 2;
-		ll m = (ll)rand() >> 2;
-		assert(abs(modsum(t, c, k, m) / ((long double)m/2 * t) - 1)<1e-5);
+		ll m = rand() % 1000 + 1, c = rand(), k = rand();
+		ll period = m / gcd(k, m);
+		ll t = (ll)rand() * 1000 + rand();
+		ll periodSum = modsum_naive(period, c, k, m);
+		ll expected = t / period * periodSum + modsum_naive(t % period, c, k, m);
+		assert(modsum(t, c, k, m) == expected);
 	}
 	cout<<"Tests passed!"<<endl;
 	return 0;
