@@ -189,8 +189,6 @@ def processwithcomments(caption, instream, outstream, listingslang):
         if nsource:
             out.append(r"\rightcaption{%s%d lines}" % (hsh, len(nsource.split("\n"))))
         langstr = ", language="+listingslang
-        if listingslang == 'C++':
-            nsource = "using namespace std;\n\n" + nsource
         keep_together, listing_size = column_layout(nsource)
         if keep_together:
             out.append(r"\begin{minipage}{\linewidth}")
