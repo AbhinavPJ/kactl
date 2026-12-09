@@ -3,42 +3,55 @@
  * Date: 2015-02-06
  * License: CC0
  * Source: Folklore
- * Description: Calculate power of two jumps in a tree,
- * to support fast upward jumps and LCAs.
- * Assumes the root node points to itself.
+ * Description: Binary lifting for LCA queries. Call dfs(root, -1) first.
  * Time: construction $O(N \log N)$, queries $O(\log N)$
- * Status: Tested at Petrozavodsk, also stress-tested via LCA.cpp
  */
 #pragma once
 
-vector<vector<int>> treeJump(vector<int> &P) {
-  int on = 1, d = 1;
-  while (on < static_cast<int>((P).size()))
-    on *= 2, d++;
-  vector<vector<int>> jmp(d, P);
-  for (int i = 1; i < (d); ++i)
-    for (int j = 0; j < (static_cast<int>((P).size())); ++j)
-      jmp[i][j] = jmp[i - 1][jmp[i - 1][j]];
-  return jmp;
-}
+struct BinaryLCA {
+    int n, lim;
+    vvi adj;
+    vi depth;
+    vvi lca;
+    
+    BinaryLCA(int n1, vvi &adjList) {
+        n = n1;
+        lim = (int)log2(n)+1;
+        adj = adjList;
+        depth.resize(n, 0);
+        lca.assign(n, vi(lim, -1));
+    }
+    void dfs(int v, int p) { //starting from node 1
+        lca[v][0] = p;
+        for (int i = 1; i < lim; ++i) {
+            if (lca[v][i - 1] != -1) {
+                lca[v][i] = lca[lca[v][i - 1]][i - 1];
+            }
+        }
+        for (int u : adj[v]) {
+            if (u != p) {
+                depth[u] = depth[v] + 1;
+                dfs(u, v);
+            }
+        }
+    }
+    int getLCA(int a, int b) {
+        if (depth[a] < depth[b])
+            swap(a, b);
 
-int jmp(vector<vector<int>> &tbl, int nod, int steps) {
-  for (int i = 0; i < (static_cast<int>((tbl).size())); ++i)
-    if (steps & (1 << i))
-      nod = tbl[i][nod];
-  return nod;
-}
-
-int lca(vector<vector<int>> &tbl, vector<int> &depth, int a, int b) {
-  if (depth[a] < depth[b])
-    swap(a, b);
-  a = jmp(tbl, a, depth[a] - depth[b]);
-  if (a == b)
-    return a;
-  for (int i = static_cast<int>((tbl).size()); i--;) {
-    int c = tbl[i][a], d = tbl[i][b];
-    if (c != d)
-      a = c, b = d;
-  }
-  return tbl[0][a];
-}
+        int diff = depth[a] - depth[b];
+        for (int i = 0; i < lim; ++i) {
+            if ((diff >> i) & 1)
+                a = lca[a][i];
+        }
+        if (a == b)
+            return a;
+        for (int i = lim - 1; i >= 0; --i) {
+            if (lca[a][i] != -1 && lca[a][i] != lca[b][i]) {
+                a = lca[a][i];
+                b = lca[b][i];
+            }
+        }
+        return lca[a][0];
+    }
+};

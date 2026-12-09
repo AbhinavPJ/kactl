@@ -5,7 +5,8 @@
  * Description: Finds the lexicographically smallest rotation of a string.
  * Time: O(N)
  * Usage:
- *  rotate(v.begin(), v.begin()+minRotation(v), v.end());
+ *  int r = minRotation(v);
+ *  rotate(v.begin(), v.begin()+r, v.end());
  * Status: Stress-tested
  */
 #pragma once

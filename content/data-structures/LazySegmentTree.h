@@ -3,72 +3,80 @@
  * Date: 2016-10-08
  * License: CC0
  * Source: me
- * Description: Segment tree with ability to add or set values of large intervals, and compute max of intervals.
- * Can be changed to other things.
- * Use with a bump allocator for better performance, and SmallPtr or implicit indices to save memory.
+ * Description: Zero-indexed segment tree with range add and range min query. Bounds are inclusive [l, r].
+ * For range sum instead: func = a + b, neutral 0, and in push use tree[node] += lazy[node] * (end - start + 1).
  * Time: O(\log N).
- * Usage: Node* tr = new Node(v, 0, static_cast<int>((v).size()));
- * Status: stress-tested a bit
  */
 #pragma once
 
-#include "../various/BumpAllocator.h"
+struct LazySegmentTree {
+    int n;
+    vector<long long> tree, lazy;
+    
+    long long func(long long a, long long b) {
+        return min(a, b);
+    }
 
-const int inf = 1e9;
-struct Node {
-  Node *l = 0, *r = 0;
-  int lo, hi, mset = inf, madd = 0, val = -inf;
-  Node(int lo, int hi) : lo(lo), hi(hi) {} // Large interval of -inf
-  Node(vector<int> &v, int lo, int hi) : lo(lo), hi(hi) {
-    if (lo + 1 < hi) {
-      int mid = lo + (hi - lo) / 2;
-      l = new Node(v, lo, mid);
-      r = new Node(v, mid, hi);
-      val = max(l->val, r->val);
-    } else
-      val = v[lo];
-  }
-  int query(int L, int R) {
-    if (R <= lo || hi <= L)
-      return -inf;
-    if (L <= lo && hi <= R)
-      return val;
-    push();
-    return max(l->query(L, R), r->query(L, R));
-  }
-  void set(int L, int R, int x) {
-    if (R <= lo || hi <= L)
-      return;
-    if (L <= lo && hi <= R)
-      mset = val = x, madd = 0;
-    else {
-      push(), l->set(L, R, x), r->set(L, R, x);
-      val = max(l->val, r->val);
+    LazySegmentTree(vector<int>& arr) {
+        n = arr.size();
+        tree.resize(4 * n);
+        lazy.resize(4 * n);
+        build(arr, 0, n - 1, 1);
     }
-  }
-  void add(int L, int R, int x) {
-    if (R <= lo || hi <= L)
-      return;
-    if (L <= lo && hi <= R) {
-      if (mset != inf)
-        mset += x;
-      else
-        madd += x;
-      val += x;
-    } else {
-      push(), l->add(L, R, x), r->add(L, R, x);
-      val = max(l->val, r->val);
+    void build(vector<int>& arr, int start, int end, int node) {
+        if (start == end) {
+            tree[node] = arr[start];
+        } else {
+            int mid = (start + end) / 2;
+            build(arr, start, mid, 2 * node);
+            build(arr, mid + 1, end, 2 * node + 1);
+            tree[node] = func(tree[2 * node], tree[2 * node + 1]);
+        }
     }
-  }
-  void push() {
-    if (!l) {
-      int mid = lo + (hi - lo) / 2;
-      l = new Node(lo, mid);
-      r = new Node(mid, hi);
+    void push(int node, int start, int end) {
+        if (lazy[node] != 0) {
+            tree[node] += lazy[node]; // for sum: lazy[node] * (end - start + 1)
+            if (start != end) {
+                lazy[2 * node] += lazy[node];
+                lazy[2 * node + 1] += lazy[node];
+            }   
+            lazy[node] = 0;
+        }
     }
-    if (mset != inf)
-      l->set(lo, hi, mset), r->set(lo, hi, mset), mset = inf;
-    else if (madd)
-      l->add(lo, hi, madd), r->add(lo, hi, madd), madd = 0;
-  }
+    
+    void updateRange(int node, int start, int end, int l, int r, int val) {
+        push(node, start, end);
+        if (start > r || end < l) return;
+        if (start >= l && end <= r) {
+            lazy[node] += val;
+            push(node, start, end);
+            return;
+        }
+        
+        int mid = (start + end) / 2;
+        updateRange(2 * node, start, mid, l, r, val);
+        updateRange(2 * node + 1, mid + 1, end, l, r, val);
+        push(2 * node, start, mid);
+        push(2 * node + 1, mid + 1, end);
+        tree[node] = func(tree[2 * node], tree[2 * node + 1]);
+    }
+    
+    long long queryRange(int node, int start, int end, int l, int r) {
+        if (start > r || end < l) return LLONG_MAX; // neutral for min
+        push(node, start, end);
+        if (start >= l && end <= r) {
+            return tree[node];
+        }
+        int mid = (start + end) / 2;
+        return func(queryRange(2 * node, start, mid, l, r),
+                    queryRange(2 * node + 1, mid + 1, end, l, r));
+    }
+    
+    // Public interface
+    void updateRange(int l, int r, int val) {
+        updateRange(1, 0, n - 1, l, r, val);
+    }
+    long long queryRange(int l, int r) {
+        return queryRange(1, 0, n - 1, l, r);
+    }
 };

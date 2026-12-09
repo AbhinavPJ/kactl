@@ -31,7 +31,8 @@
 			\item \verb@c = x&-x, r = x+c; (((r^x) >> 2)/c) | r@ is the next number after \texttt{x} with the same number of bits set.
 		\item \verb@for (int b = 0; b < K; ++b)@ \\
 			\verb@  for (int i = 0; i < (1 << K); ++i)@ \\
-			\verb@    if (i & (1 << b)) D[i] += D[i ^ (1 << b)];@ computes all sums of subsets.
+			\verb@    if (i & 1 << b) D[i] += D[i ^ 1 << b];@ \\
+			computes all sums of subsets.
 		\end{itemize}
 	\subsection{Pragmas}
 		\begin{itemize}

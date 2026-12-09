@@ -1,44 +1,98 @@
-\documentclass[9pt,landscape, a4paper, notitlepage]{extreport}
+\documentclass[12pt, a4paper, landscape, notitlepage]{extreport}
 \usepackage{kactlpkg}
-\usepackage{pgfpages}
-\pgfpagesuselayout{2 on 1}[a4paper, border shrink=0mm]
+\usepackage{mathptmx} % Times (New Roman) for text and math; code stays monospace
 \usepackage{geometry}
-\geometry{left=0.5cm, right=0.5cm, top=0.75cm, bottom=0.5cm, headsep=0.1cm, footskip=0cm}
+% At least 2.54 cm of blank margin on all four sides (2.7 cm leaves room for code
+% frames that stick out slightly); the header sits inside the text area.
+\geometry{landscape, margin=2.7cm, bottom=3cm, includehead, headheight=30pt, headsep=0.4cm, footskip=0pt}
 \kactlcontentdir{content}
 
 \university{IIT Delhi}{Indian Institute of Technology Delhi}{}
 \team{Works on My Machine - IIT Delhi}{Abhinav P J, Rahul Chaudhary, Anish Daruka}
-% \contest{ACM-ICPC World Finals 2017}{May 24, 2017}
 \contest{KACTL Competitive Programming Reference}{\today}
 % \enablecolors
 
+\makeatletter
+% Header: team and college upper left, page number upper right.
+\fancyhf{}
+\lhead{\normalsize\textbf{\@teamname}\\\@unilong}
+\rhead{\normalsize\thepage}
+% The index title switches its page to the plain style; give it the same header.
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+	\lhead{\normalsize\textbf{\@teamname}\\\@unilong}\rhead{\normalsize\thepage}}
+
+% Nothing smaller than 12 pt: code, descriptions and captions at \normalsize.
+\lstset{basicstyle=\normalsize\ttfamily}
+% Wrapped code lines start near the left edge; keeping the original indent
+% pushes deeply nested lines out of the narrow column.
+\lstset{breakautoindent=false, breakindent=1.5em}
+% Snippet diagrams ask for \textwidth, which is the whole page; fit them in a column.
+\let\kactlincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{\kactlincludegraphics[width=0.6\linewidth]{#2}}
+\renewcommand{\codeheader}[2]{%
+	{\par\noindent\normalsize{\textbf{#1:} #2\par}}}
+\long\def\@makecaption#1#2{
+	\vspace{-3pt}
+	\ifthenelse{\boolean{hasdescription}}{\codeheader{Description}{\@defdescription}}{}
+	\ifthenelse{\boolean{hasusage}}{\codeheader{Usage}{\@defusage}}{}
+	\ifthenelse{\boolean{hasmemory}}{\codeheader{Memory}{\@defmemory}}{}
+	\ifthenelse{\boolean{hastime}}{\codeheader{Time}{\@deftime}}{}
+	\ifthenelse{\boolean{hasleftcaption}}{\vspace{0pt}}{\vspace{-5pt}}
+	\normalsize
+	\texttt{\@leftcaption} \hfill \@rightcaption
+}
+% The preprocessor wraps each snippet in a minipage so it never splits; at 12 pt
+% many snippets are longer than a page, so let them break across pages instead.
+\renewenvironment{minipage}[1]{\par}{\par}
+\makeatother
+
+% Compact index.
+\renewcommand{\cftbeforechapskip}{4pt}
+\renewcommand{\cftbeforesecskip}{0pt}
+\renewcommand{\cftbeforesubsecskip}{0pt}
+\renewcommand{\cftchapfont}{\normalsize\bfseries}
+\renewcommand{\cftchappagefont}{\normalsize\bfseries}
+\renewcommand{\cftsecfont}{\normalsize}
+\renewcommand{\cftsecpagefont}{\normalsize}
+\renewcommand{\cftsubsecfont}{\normalsize}
+\renewcommand{\cftsubsecpagefont}{\normalsize}
+\setlength{\cftsecindent}{0.4em}
+\setlength{\cftsubsecindent}{0.4em}
+\makeatletter\renewcommand{\@tocrmarg}{1.6em}\makeatother % fit long file names
+\renewcommand{\contentsname}{Index}
+
 \begin{document}
-% \maketeampage
-	% Small KACTL header on the first page:
-	% \maketitle{``One Last Time'' Edition}{\today}
-\begin{multicols*}{2}
-	\thispagestyle{fancy}
-	% Detailed index with chapter, section, and algorithm entries.
-	\setcounter{tocdepth}{2}
-	\renewcommand{\contentsname}{Index}
+
+% Title line on the first page.
+\makeatletter
+\begin{center}
+	{\LARGE\bfseries \@teamname}\\[2pt]
+	{\large \@teammembers}
+\end{center}
+\makeatother
+\vspace{-4pt}\hrule\vspace{4pt}
+
+\raggedcolumns
+\begin{multicols*}{3}
+	\setcounter{tocdepth}{2} % chapters, sections and every snippet
 	\tableofcontents
-	\end{multicols*}
-	\clearpage
+\end{multicols*}
+\clearpage
 
 \begin{multicols*}{2}
-	\kactlchapter{data-structures}
-	\kactlchapter{math}
-	\kactlchapter{numerical}
-	\kactlchapter{number-theory}
-	\kactlchapter{combinatorial}
-	\kactlchapter{graph}
-	\kactlchapter{geometry}
-	\kactlchapter{strings}
-	\kactlchapter{various}
-	\kactlchapter{contest}
+\kactlchapter{data-structures}
+\kactlchapter{math}
+\kactlchapter{numerical}
+\kactlchapter{number-theory}
+\kactlchapter{combinatorial}
+\kactlchapter{graph}
+\kactlchapter{geometry}
+\kactlchapter{strings}
+\kactlchapter{various}
+\kactlchapter{contest}
 \end{multicols*}
 
 \begin{multicols*}{2}
-	\kactlchapter{appendix}
+\kactlchapter{appendix}
 \end{multicols*}
 \end{document}
