@@ -13,28 +13,23 @@
  * Status: works
  */
 #pragma once
-
 bool find(int j, vector<vector<int>> &g, vector<int> &btoa, vector<int> &vis) {
-  if (btoa[j] == -1)
-    return 1;
-  vis[j] = 1;
-  int di = btoa[j];
+  if (btoa[j] == -1) return 1;
+  vis[j] = 1; int di = btoa[j];
   for (int e : g[di])
     if (!vis[e] && find(e, g, btoa, vis)) {
-      btoa[e] = di;
-      return 1;
+      btoa[e] = di; return 1;
     }
   return 0;
 }
 int dfsMatching(vector<vector<int>> &g, vector<int> &btoa) {
   vector<int> vis;
-  for (int i = 0; i < (static_cast<int>((g).size())); ++i) {
-    vis.assign(static_cast<int>((btoa).size()), 0);
+  for (int i = 0; i < (int)g.size(); ++i) {
+    vis.assign(btoa.size(), 0);
     for (int j : g[i])
       if (find(j, g, btoa, vis)) {
-        btoa[j] = i;
-        break;
+        btoa[j] = i; break;
       }
   }
-  return static_cast<int>((btoa).size()) - (int)count(begin(btoa), end(btoa), -1);
+  return (int)btoa.size() - (int)count(begin(btoa), end(btoa), -1);
 }

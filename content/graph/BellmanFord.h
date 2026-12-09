@@ -10,37 +10,25 @@
  * Status: Tested on kattis:shortestpath3
  */
 #pragma once
-
 const long long inf = LLONG_MAX;
 struct Ed {
-  int a, b, w, s() {
-    return a < b ? a : -a;
-  }
+  int a, b, w, s() { return a < b ? a : -a; }
 };
 struct Node {
-  long long dist = inf;
-  int prev = -1;
+  long long dist = inf; int prev = -1;
 };
-
 void bellmanFord(vector<Node> &nodes, vector<Ed> &eds, int s) {
   nodes[s].dist = 0;
   sort(begin(eds), end(eds), [](Ed a, Ed b) { return a.s() < b.s(); });
-
-  int lim = static_cast<int>((nodes).size()) / 2 + 2; // /3+100 with shuffled vertices
-  for (int i = 0; i < (lim); ++i)
+  int lim = (int)nodes.size() / 2 + 2; // /3+100 with shuffled vertices
+  for (int i = 0; i < lim; ++i)
     for (Ed ed : eds) {
-      Node cur = nodes[ed.a], &dest = nodes[ed.b];
-      if (abs(cur.dist) == inf)
-        continue;
+      Node cur=nodes[ed.a], &dest=nodes[ed.b];
+      if (abs(cur.dist) == inf) continue;
       long long d = cur.dist + ed.w;
-      if (d < dest.dist) {
-        dest.prev = ed.a;
-        dest.dist = (i < lim - 1 ? d : -inf);
-      }
+      if (d < dest.dist) dest.prev = ed.a, dest.dist = i < lim - 1 ? d : -inf;
     }
-  for (int i = 0; i < (lim); ++i)
-    for (Ed e : eds) {
-      if (nodes[e.a].dist == -inf)
-        nodes[e.b].dist = -inf;
-    }
+  for (int i = 0; i < lim; ++i)
+    for (Ed e : eds)
+      if (nodes[e.a].dist == -inf) nodes[e.b].dist = -inf;
 }

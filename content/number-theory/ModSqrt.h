@@ -8,37 +8,25 @@
  * Status: Tested for all a,p <= 10000
  */
 #pragma once
-
 #include "ModPow.h"
-
 long long sqrt(long long a, long long p) {
-  a %= p;
-  if (a < 0)
-    a += p;
-  if (a == 0)
-    return 0;
+  a %= p; if (a < 0) a += p;
+  if (a == 0) return 0;
   assert(powmod(a, (p - 1) / 2, p) == 1); // else no solution
-  if (p % 4 == 3)
-    return powmod(a, (p + 1) / 4, p);
+  if (p%4==3) return powmod(a,(p+1)/4,p);
   // a^(n+3)/8 or 2^(n+3)/8 * 2^(n-1)/4 works if p % 8 == 5
   long long s = p - 1, n = 2;
   int r = 0, m;
-  while (s % 2 == 0)
-    ++r, s /= 2;
+  while (s % 2 == 0) ++r, s /= 2;
   /// find a non-square mod p
-  while (powmod(n, (p - 1) / 2, p) != p - 1)
-    ++n;
+  while (powmod(n,(p-1)/2,p) != p-1) ++n;
   long long x = powmod(a, (s + 1) / 2, p);
   long long b = powmod(a, s, p), g = powmod(n, s, p);
   for (;; r = m) {
     long long t = b;
-    for (m = 0; m < r && t != 1; ++m)
-      t = t * t % p;
-    if (m == 0)
-      return x;
-    long long gs = powmod(g, 1LL << (r - m - 1), p);
-    g = gs * gs % p;
-    x = x * gs % p;
-    b = b * g % p;
+    for (m=0; m<r && t!=1; ++m) t = t*t%p;
+    if (m == 0) return x;
+    long long gs=powmod(g,1LL<<(r-m-1),p);
+    g = gs*gs%p; x = x*gs%p; b = b*g%p;
   }
 }

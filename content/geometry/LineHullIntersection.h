@@ -18,54 +18,44 @@
  * Status: stress-tested
  */
 #pragma once
-
 #include "Point.h"
-
 template <class P> int extrVertex(vector<P> &poly, P dir) {
-  int n = static_cast<int>((poly).size()), lo = 0, hi = n;
+  int n = (int)poly.size(), lo = 0, hi = n;
   auto cmp = [&](int i, int j) {
     return sgn(dir.perp().cross(poly[i % n] - poly[j % n]));
   };
   auto isExtrVertex = [&](int i) {
     return cmp(i + 1, i) >= 0 && cmp(i, i - 1 + n) < 0;
   };
-  if (isExtrVertex(0))
-    return 0;
+  if (isExtrVertex(0)) return 0;
   while (lo + 1 < hi) {
     int m = (lo + hi) / 2;
-    if (isExtrVertex(m))
-      return m;
-    int ls = cmp(lo + 1, lo), ms = cmp(m + 1, m);
+    if (isExtrVertex(m)) return m;
+    int ls=cmp(lo+1,lo), ms=cmp(m+1,m);
     (ls < ms || (ls == ms && ls == cmp(lo, m)) ? hi : lo) = m;
   }
   return lo;
 }
-
 template <class P> array<int, 2> lineHull(P a, P b, vector<P> &poly) {
   int endA = extrVertex(poly, (a - b).perp());
   int endB = extrVertex(poly, (b - a).perp());
   auto cmpLine = [&](int i) { return sgn(a.cross(poly[i], b)); };
-  if (cmpLine(endA) < 0 || cmpLine(endB) > 0)
-    return {-1, -1};
+  if (cmpLine(endA) < 0 || cmpLine(endB) > 0) return {-1, -1};
   array<int, 2> res;
-  for (int i = 0; i < (2); ++i) {
-    int lo = endB, hi = endA, n = static_cast<int>((poly).size());
+  for (int i = 0; i < 2; ++i) {
+    int lo=endB,hi=endA,n=(int)poly.size();
     while ((lo + 1) % n != hi) {
       int m = ((lo + hi + (lo < hi ? 0 : n)) / 2) % n;
-      (cmpLine(m) == cmpLine(endB) ? lo : hi) = m;
+      (cmpLine(m)==cmpLine(endB)?lo:hi) = m;
     }
     res[i] = (lo + !cmpLine(hi)) % n;
     swap(endA, endB);
   }
-  if (res[0] == res[1])
-    return {res[0], -1};
+  if (res[0] == res[1]) return {res[0], -1};
   if (!cmpLine(res[0]) && !cmpLine(res[1]))
-    switch ((res[0] - res[1] + static_cast<int>((poly).size()) + 1) %
-            static_cast<int>((poly).size())) {
-    case 0:
-      return {res[0], res[0]};
-    case 2:
-      return {res[1], res[1]};
+    switch ((res[0] - res[1] + (int)poly.size() + 1) % (int)poly.size()) {
+    case 0: return {res[0], res[0]};
+    case 2: return {res[1], res[1]};
     }
   return res;
 }

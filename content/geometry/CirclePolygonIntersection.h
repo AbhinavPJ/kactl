@@ -9,9 +9,7 @@
  * Status: Tested on GNYR 2019 Gerrymandering, stress-tested
  */
 #pragma once
-
 #include "../../content/geometry/Point.h"
-
 typedef Point<double> P;
 double circlePoly(P c, double r, vector<P> ps) {
   auto angle = [](P p, P q) { return atan2(p.cross(q), p.dot(q)); };
@@ -20,16 +18,14 @@ double circlePoly(P c, double r, vector<P> ps) {
     P d = q - p;
     auto a = d.dot(p) / d.dist2(), b = (p.dist2() - r * r) / d.dist2();
     auto det = a * a - b;
-    if (det <= 0)
-      return angle(p, q) * r2;
+    if (det <= 0) return angle(p, q) * r2;
     auto s = max(0., -a - sqrt(det)), t = min(1., -a + sqrt(det));
-    if (t < 0 || 1 <= s)
-      return angle(p, q) * r2;
+    if (t<0 || 1<=s) return angle(p,q)*r2;
     P u = p + d * s, v = q + d * (t - 1);
     return angle(p, u) * r2 + u.cross(v) / 2 + angle(v, q) * r2;
   };
   auto sum = 0.0;
-  for (int i = 0; i < (static_cast<int>((ps).size())); ++i)
-    sum += tri(ps[i] - c, ps[(i + 1) % static_cast<int>((ps).size())] - c);
+  for (int i = 0; i < (int)ps.size(); ++i)
+    sum += tri(ps[i] - c, ps[(i + 1) % (int)ps.size()] - c);
   return sum;
 }

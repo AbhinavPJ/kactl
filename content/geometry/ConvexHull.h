@@ -17,19 +17,15 @@ Points on the edge of the hull between two other points are not considered part 
  * Status: stress-tested, tested with kattis:convexhull
 */
 #pragma once
-
 #include "Point.h"
-
 template <class P> vector<P> convexHull(vector<P> pts) {
-  if (static_cast<int>((pts).size()) <= 1)
-    return pts;
+  if ((int)pts.size() <= 1) return pts;
   sort(begin(pts), end(pts));
-  vector<P> h(static_cast<int>((pts).size()) + 1);
+  vector<P> h((int)pts.size() + 1);
   int s = 0, t = 0;
   for (int it = 2; it--; s = --t, reverse(begin(pts), end(pts)))
     for (P p : pts) {
-      while (t >= s + 2 && h[t - 2].cross(h[t - 1], p) <= 0)
-        t--;
+      while (t >= s + 2 && h[t - 2].cross(h[t - 1], p) <= 0) t--;
       h[t++] = p;
     }
   return {h.begin(), h.begin() + t - (t == 2 && h[0] == h[1])};

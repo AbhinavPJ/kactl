@@ -6,33 +6,26 @@
  * subtree that contains all the nodes by adding all (at most $|S|-1$)
  * pairwise LCA's and compressing edges.
  * Returns a list of (par, orig\_index) representing a tree rooted at 0.
- * The root points to itself.
+ * The root points to itself. Uses BinaryLCA (after dfs).
  * Time: $O(|S| \log |S|)$
  * Status: Tested at CodeForces
  */
 #pragma once
-
-#include "LCA.h"
-
-vector<pair<int, int>> compressTree(LCA &lca, const vector<int> &subset) {
-  static vector<int> rev;
-  rev.resize(static_cast<int>((lca.time).size()));
-  vector<int> li = subset, &T = lca.time;
+#include "BinaryLifting.h"
+vector<pair<int, int>> compressTree(BinaryLCA &lca, const vector<int> &subset) {
+  static vector<int> rev; rev.resize(lca.n);
+  vector<int> li = subset, &T = lca.tin;
   auto cmp = [&](int a, int b) { return T[a] < T[b]; };
   sort(begin(li), end(li), cmp);
-  int m = static_cast<int>((li).size()) - 1;
-  for (int i = 0; i < (m); ++i) {
-    int a = li[i], b = li[i + 1];
-    li.push_back(lca.lca(a, b));
-  }
+  int m = (int)li.size() - 1;
+  for (int i = 0; i < m; ++i)
+    li.push_back(lca.getLCA(li[i],li[i+1]));
   sort(begin(li), end(li), cmp);
-  li.erase(unique(begin(li), end(li)), li.end());
-  for (int i = 0; i < (static_cast<int>((li).size())); ++i)
+  li.erase(unique(begin(li),end(li)),li.end());
+  for (int i = 0; i < (int)li.size(); ++i)
     rev[li[i]] = i;
-  vector<pair<int, int>> ret = {pair<int, int>(0, li[0])};
-  for (int i = 0; i < (static_cast<int>((li).size()) - 1); ++i) {
-    int a = li[i], b = li[i + 1];
-    ret.emplace_back(rev[lca.lca(a, b)], b);
-  }
+  vector<pair<int, int>> ret = {{0, li[0]}};
+  for (int i = 0; i < (int)li.size()-1; ++i)
+    ret.emplace_back(rev[lca.getLCA(li[i],li[i+1])], li[i+1]);
   return ret;
 }

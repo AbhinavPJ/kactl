@@ -9,32 +9,28 @@
  * Status: stress-tested
  */
 #pragma once
-
 #include "FenwickTree.h"
-
 struct FT2 {
-  vector<vector<int>> ys;
-  vector<FT> ft;
+  vector<vector<int>> ys; vector<FT> ft;
   FT2(int limx) : ys(limx) {}
   void fakeUpdate(int x, int y) {
-    for (; x < static_cast<int>((ys).size()); x |= x + 1)
+    for (; x < (int)ys.size(); x |= x + 1)
       ys[x].push_back(y);
   }
   void init() {
     for (vector<int> &v : ys)
-      sort(begin(v), end(v)), ft.emplace_back(static_cast<int>((v).size()));
+      sort(begin(v), end(v)), ft.emplace_back((int)v.size());
   }
   int ind(int x, int y) {
     return (int)(lower_bound(begin(ys[x]), end(ys[x]), y) - ys[x].begin());
   }
   void update(int x, int y, long long dif) {
-    for (; x < static_cast<int>((ys).size()); x |= x + 1)
+    for (; x < (int)ys.size(); x |= x + 1)
       ft[x].update(ind(x, y), dif);
   }
   long long query(int x, int y) {
     long long sum = 0;
-    for (; x; x &= x - 1)
-      sum += ft[x - 1].query(ind(x - 1, y));
+    for (; x; x &= x - 1) sum += ft[x - 1].query(ind(x - 1, y));
     return sum;
   }
 };

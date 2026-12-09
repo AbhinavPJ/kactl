@@ -5,18 +5,15 @@
  * Time: O(k \log M)
  */
 #pragma once
-
 #include "ModPow.h"
-
 // each p in congruence is s.t. solution%p.second = p.first 
 ll chinese_remainder_theorem(vector<pair<ll,ll>> const& congruences) {
-    ll M = 1;
-    for(auto p : congruences) M *= p.second;
-    ll solution = 0;
-    for (auto p : congruences) {
-        ll M_i = M / p.second;
-        ll N_i = invmod(M_i, p.second);
-        solution = (solution + (__uint128_t)p.first * M_i % M * N_i) % M;
-    }
-    return solution;
+  ll M = 1, solution = 0;
+  for(auto p : congruences) M *= p.second;
+  for (auto p : congruences) {
+    ll M_i = M / p.second;
+    ll N_i = invmod(M_i, p.second);
+    solution = (solution + (__uint128_t)p.first * M_i % M * N_i) % M;
+  }
+  return solution;
 }

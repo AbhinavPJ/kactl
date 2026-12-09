@@ -5,9 +5,8 @@
  * Time: O(n \log \log n)
  */
 #pragma once
-
 void spf(vector<int>& sf){
-    int n = sf.size()-1;
-    fill(sf.begin(),sf.end(),0); // 0 => prime  (note 0 and 1 also have 0)
-    for(int p = 2; p * p <= n; p++) if(!sf[p]) for(int i = p*p; i <= n; i += p) sf[i] = p;
+  int n = sf.size()-1;
+  fill(sf.begin(),sf.end(),0); // 0 => prime  (note 0 and 1 also have 0)
+  for(int p = 2; p * p <= n; p++) if(!sf[p]) for(int i = p*p; i <= n; i += p) sf[i] = p;
 }

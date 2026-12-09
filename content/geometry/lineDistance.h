@@ -17,9 +17,7 @@ Using Point3D will always give a non-negative distance. For Point3D, call .dist 
  * Status: tested
  */
 #pragma once
-
 #include "Point.h"
-
 template <class P> double lineDist(P a, P b, P p) {
   return (double)(b - a).cross(p - a) / (b - a).dist();
 }

@@ -14,9 +14,7 @@ The circumcirle of a triangle is the circle intersecting all three vertices. ccR
  * Status: tested
  */
 #pragma once
-
 #include "Point.h"
-
 typedef Point<double> P;
 double ccRadius(P A, P B, P C) {
   return (B - A).dist() * (C - B).dist() * (A - C).dist() / abs((B - A).cross(C - A)) /
