@@ -1,18 +1,17 @@
 #include "../utilities/template.h"
 
-#include "../../content/geometry/Point.h"
 #include "../../content/geometry/ManhattanMST.h"
 #include "../../content/data-structures/UnionFind.h"
 
 
-typedef Point<int> P;
 typedef int T;
 T rectilinear_mst_n(vector<P> ps) {
 	struct edge { int src, dst; T weight; };
 	vector<edge> edges;
 
 	auto dist = [&](int i, int j) {
-		return abs((ps[i]-ps[j]).x) + abs((ps[i]-ps[j]).y);
+		P d = subLL(ps[i], ps[j]);
+		return abs(d.first) + abs(d.second);
 	};
 	for (int i = 0; i < sz(ps); ++i)
 		for (int j = i+1; j < sz(ps); ++j)

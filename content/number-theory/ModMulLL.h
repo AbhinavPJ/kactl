@@ -15,7 +15,7 @@
  */
 #pragma once
 
-unsigned long long modmul(unsigned long long a, unsigned long long b,
+inline unsigned long long modmul(unsigned long long a, unsigned long long b,
                           unsigned long long M) {
 #if defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ < 64
   return static_cast<unsigned long long>(static_cast<__uint128_t>(a) * b % M);
@@ -24,7 +24,7 @@ unsigned long long modmul(unsigned long long a, unsigned long long b,
   return ret + M * (ret < 0) - M * (ret >= (long long)M);
 #endif
 }
-unsigned long long modpow(unsigned long long b, unsigned long long e,
+inline unsigned long long modpow(unsigned long long b, unsigned long long e,
                           unsigned long long mod) {
   unsigned long long ans = 1;
   for (; e; b = modmul(b, b, mod), e /= 2)

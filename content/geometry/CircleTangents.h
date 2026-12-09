@@ -12,17 +12,23 @@
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<double, double>;
+inline P subD(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline P addD(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline P scaleD(P a, double k) { return {a.first * k, a.second * k}; }
+inline P divD(P a, double k) { return {a.first / k, a.second / k}; }
+inline P perpD(P a) { return {-a.second, a.first}; }
+inline double norm(P a) { return a.first * a.first + a.second * a.second; }
 
-template <class P> vector<pair<P, P>> tangents(P c1, double r1, P c2, double r2) {
-  P d = c2 - c1;
-  double dr = r1 - r2, d2 = d.dist2(), h2 = d2 - dr * dr;
+vector<pair<P, P>> tangents(P c1, double r1, P c2, double r2) {
+  P d = subD(c2, c1);
+  double dr = r1 - r2, d2 = norm(d), h2 = d2 - dr * dr;
   if (d2 == 0 || h2 < 0)
     return {};
   vector<pair<P, P>> out;
   for (double sign : {-1, 1}) {
-    P v = (d * dr + d.perp() * sqrt(h2) * sign) / d2;
-    out.push_back({c1 + v * r1, c2 + v * r2});
+    P v = divD(addD(scaleD(d, dr), scaleD(perpD(d), sqrt(h2) * sign)), d2);
+    out.push_back({addD(c1, scaleD(v, r1)), addD(c2, scaleD(v, r2))});
   }
   if (h2 == 0)
     out.pop_back();

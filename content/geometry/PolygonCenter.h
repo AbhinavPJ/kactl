@@ -9,16 +9,19 @@
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<double, double>;
+inline P addD(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline P scaleD(P a, double k) { return {a.first * k, a.second * k}; }
+inline P divD(P a, double k) { return {a.first / k, a.second / k}; }
+inline double cross(P a, P b) { return a.first * b.second - a.second * b.first; }
 
-typedef Point<double> P;
 P polygonCenter(const vector<P> &v) {
-  P res(0, 0);
+  P res{0, 0};
   double A = 0;
   for (int i = 0, j = static_cast<int>((v).size()) - 1;
        i < static_cast<int>((v).size()); j = i++) {
-    res = res + (v[i] + v[j]) * v[j].cross(v[i]);
-    A += v[j].cross(v[i]);
+    res = addD(res, scaleD(addD(v[i], v[j]), cross(v[j], v[i])));
+    A += cross(v[j], v[i]);
   }
-  return res / A / 3;
+  return divD(divD(res, A), 3);
 }

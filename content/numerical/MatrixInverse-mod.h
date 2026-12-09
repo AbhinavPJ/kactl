@@ -11,7 +11,14 @@
  */
 #pragma once
 
-#include "../number-theory/ModPow.h"
+const long long matrixInverseMod = 1000000007;
+long long matrixInversePow(long long b, long long e) {
+  long long ans = 1;
+  for (; e; b = b * b % matrixInverseMod, e /= 2)
+    if (e & 1)
+      ans = ans * b % matrixInverseMod;
+  return ans;
+}
 
 int matInv(vector<vector<ll>>& A) {
 	int n = sz(A); vi col(n);
@@ -29,24 +36,24 @@ found:
 		rep(j,0,n)
 			swap(A[j][i], A[j][c]), swap(tmp[j][i], tmp[j][c]);
 		swap(col[i], col[c]);
-		ll v = modpow(A[i][i], mod - 2);
+		ll v = matrixInversePow(A[i][i], matrixInverseMod - 2);
 		rep(j,i+1,n) {
-			ll f = A[j][i] * v % mod;
+			ll f = A[j][i] * v % matrixInverseMod;
 			A[j][i] = 0;
-			rep(k,i+1,n) A[j][k] = (A[j][k] - f*A[i][k]) % mod;
-			rep(k,0,n) tmp[j][k] = (tmp[j][k] - f*tmp[i][k]) % mod;
+			rep(k,i+1,n) A[j][k] = (A[j][k] - f*A[i][k]) % matrixInverseMod;
+			rep(k,0,n) tmp[j][k] = (tmp[j][k] - f*tmp[i][k]) % matrixInverseMod;
 		}
-		rep(j,i+1,n) A[i][j] = A[i][j] * v % mod;
-		rep(j,0,n) tmp[i][j] = tmp[i][j] * v % mod;
+		rep(j,i+1,n) A[i][j] = A[i][j] * v % matrixInverseMod;
+		rep(j,0,n) tmp[i][j] = tmp[i][j] * v % matrixInverseMod;
 		A[i][i] = 1;
 	}
 
 	for (int i = n-1; i > 0; --i) rep(j,0,i) {
 		ll v = A[j][i];
-		rep(k,0,n) tmp[j][k] = (tmp[j][k] - v*tmp[i][k]) % mod;
+		rep(k,0,n) tmp[j][k] = (tmp[j][k] - v*tmp[i][k]) % matrixInverseMod;
 	}
 
 	rep(i,0,n) rep(j,0,n)
-		A[col[i]][col[j]] = tmp[i][j] % mod + (tmp[i][j] < 0)*mod;
+		A[col[i]][col[j]] = tmp[i][j] % matrixInverseMod + (tmp[i][j] < 0)*matrixInverseMod;
 	return n;
 }

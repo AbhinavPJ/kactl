@@ -4,18 +4,19 @@
  * License: CC0
  * Source: https://vlecomte.github.io/cp-geo.pdf
  * Description: Projects point p onto line ab. Set refl=true to get reflection
- * of point p across line ab instead. The wrong point will be returned if P is
- * an integer point and the desired point doesn't have integer coordinates.
- * Products of three coordinates are used in intermediate steps so watch out
- * for overflow.
+ * of point p across line ab instead. Uses pair<double, double> coordinates.
  * Status: stress-tested
  */
 #pragma once
 
-#include "Point.h"
+using PointD = pair<double, double>;
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline PointD scaleD(PointD a, double k) { return {a.first * k, a.second * k}; }
+inline PointD perpD(PointD a) { return {-a.second, a.first}; }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline double norm(PointD a) { return a.first * a.first + a.second * a.second; }
 
-template<class P>
-P lineProj(P a, P b, P p, bool refl=false) {
-	P v = b - a;
-	return p - v.perp()*(1+refl)*v.cross(p-a)/v.dist2();
+PointD lineProj(PointD a, PointD b, PointD p, bool refl=false) {
+	PointD v = subD(b, a);
+	return subD(p, scaleD(perpD(v), (1 + refl) * cross(v, subD(p, a)) / norm(v)));
 }

@@ -14,12 +14,14 @@
  */
 #pragma once
 
-#include "Point.h"
-
-typedef Point<long long> P;
+using P = pair<long long, long long>;
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline long long norm(P a) { return a.first * a.first + a.second * a.second; }
+inline long long cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline long long cross(P a, P b, P c) { return cross(subLL(b, a), subLL(c, a)); }
 typedef struct Quad *Q;
 // (can be long long if coords are < 2e4)
-P arb(LLONG_MAX, LLONG_MAX); // not equal to any other point
+P arb{LLONG_MAX, LLONG_MAX}; // not equal to any other point
 
 struct Quad {
   Q rot, o;
@@ -40,8 +42,8 @@ struct Quad {
 } *H;
 
 bool circ(P p, P a, P b, P c) { // is p in the circumcircle?
-  __int128_t p2 = p.dist2(), A = a.dist2() - p2, B = b.dist2() - p2, C = c.dist2() - p2;
-  return p.cross(a, b) * C + p.cross(b, c) * A + p.cross(c, a) * B > 0;
+  __int128_t p2 = norm(p), A = norm(a) - p2, B = norm(b) - p2, C = norm(c) - p2;
+  return cross(p, a, b) * C + cross(p, b, c) * A + cross(c, a, p) * B > 0;
 }
 Q makeEdge(P orig, P dest) {
   Q r = H ? H : new Quad{new Quad{new Quad{new Quad{0}}}};
@@ -70,7 +72,7 @@ pair<Q, Q> rec(const vector<P> &s) {
     if (static_cast<int>((s).size()) == 2)
       return {a, a->r()};
     splice(a->r(), b);
-    auto side = s[0].cross(s[1], s[2]);
+    auto side = cross(s[0], s[1], s[2]);
     Q c = side ? connect(b, a) : 0;
     return {side < 0 ? c->r() : a, side < 0 ? c : b->r()};
   }
@@ -79,8 +81,8 @@ pair<Q, Q> rec(const vector<P> &s) {
   int half = static_cast<int>((s).size()) / 2;
   tie(ra, A) = rec({begin(s), end(s) - half});
   tie(B, rb) = rec({static_cast<int>((s).size()) - half + begin(s), end(s)});
-  while ((B->p.cross(A->F(), A->p) < 0 && (A = A->next())) ||
-         (A->p.cross(B->F(), B->p) > 0 && (B = B->r()->o)))
+  while ((cross(B->p, A->F(), A->p) < 0 && (A = A->next())) ||
+         (cross(A->p, B->F(), B->p) > 0 && (B = B->r()->o)))
     ;
   Q base = connect(B->r(), A);
   if (A->p == ra->p)
@@ -88,7 +90,7 @@ pair<Q, Q> rec(const vector<P> &s) {
   if (B->p == rb->p)
     rb = base;
 
-  auto valid = [&](Q edge) { return edge->F().cross(base->F(), base->p) > 0; };
+  auto valid = [&](Q edge) { return cross(edge->F(), base->F(), base->p) > 0; };
   auto deleteInvalidEdges = [&](Q start, auto direction) {
     Q edge = direction(start);
     if (valid(edge)) {
@@ -124,7 +126,7 @@ vector<P> triangulate(vector<P> pts) {
   Q e = rec(pts).first;
   vector<Q> q = {e};
   int qi = 0;
-  while (e->o->F().cross(e->F(), e->p) < 0)
+  while (cross(e->o->F(), e->F(), e->p) < 0)
     e = e->o;
   auto addFaces = [&]() {
     Q current = e;

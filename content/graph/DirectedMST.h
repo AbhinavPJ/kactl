@@ -11,7 +11,31 @@
  */
 #pragma once
 
-#include "../data-structures/UnionFindRollback.h"
+struct DirectedMSTRollbackUF {
+  vector<int> e;
+  vector<pair<int, int>> st;
+  DirectedMSTRollbackUF(int n) : e(n, -1) {}
+  int size(int x) { return -e[find(x)]; }
+  int find(int x) { return e[x] < 0 ? x : find(e[x]); }
+  int time() { return static_cast<int>(st.size()); }
+  void rollback(int t) {
+    for (int i = time(); i-- > t;)
+      e[st[i].first] = st[i].second;
+    st.resize(t);
+  }
+  bool join(int a, int b) {
+    a = find(a), b = find(b);
+    if (a == b)
+      return false;
+    if (e[a] > e[b])
+      swap(a, b);
+    st.push_back({a, e[a]});
+    st.push_back({b, e[b]});
+    e[a] += e[b];
+    e[b] = a;
+    return true;
+  }
+};
 
 struct Edge {
   int a, b;
@@ -49,7 +73,7 @@ void pop(Node *&a) {
 }
 
 pair<long long, vector<int>> dmst(int n, int r, vector<Edge> &g) {
-  RollbackUF uf(n);
+  DirectedMSTRollbackUF uf(n);
   vector<Node *> heap(n);
   for (Edge e : g)
     heap[e.b] = merge(heap[e.b], new Node{e});

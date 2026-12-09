@@ -3,9 +3,8 @@
 #include "../../content/geometry/SegmentIntersection.h"
 
 namespace oldImpl {
-template<class P>
-int segmentIntersection(const P& s1, const P& e1,
-		const P& s2, const P& e2, P& r1, P& r2) {
+int segmentIntersection(const PointD& s1, const PointD& e1,
+		const PointD& s2, const PointD& e2, PointD& r1, PointD& r2) {
 	if (e1==s1) {
 		if (e2==s2) {
 			if (e1==e2) { r1 = e1; return 1; } //all equal
@@ -13,11 +12,11 @@ int segmentIntersection(const P& s1, const P& e1,
 		} else return segmentIntersection(s2,e2,s1,e1,r1,r2);//swap
 	}
 	//segment directions and separation
-	P v1 = e1-s1, v2 = e2-s2, d = s2-s1;
-	auto a = v1.cross(v2), a1 = v1.cross(d), a2 = v2.cross(d);
+	PointD v1 = subD(e1, s1), v2 = subD(e2, s2), d = subD(s2, s1);
+	auto a = cross(v1, v2), a1 = cross(v1, d), a2 = cross(v2, d);
 	if (a == 0) { //if parallel
-		auto b1=s1.dot(v1), c1=e1.dot(v1),
-			 b2=s2.dot(v1), c2=e2.dot(v1);
+		auto b1=dot(s1, v1), c1=dot(e1, v1),
+			 b2=dot(s2, v1), c2=dot(e2, v1);
 		if (a1 || a2 || max(b1,min(b2,c2))>min(c1,max(b2,c2)))
 			return 0;
 		r1 = min(b2,c2)<b1 ? s1 : (b2<c2 ? s2 : e2);
@@ -27,13 +26,13 @@ int segmentIntersection(const P& s1, const P& e1,
 	if (a < 0) { a = -a; a1 = -a1; a2 = -a2; }
 	if (0<a1 || a<-a1 || 0<a2 || a<-a2)
 		return 0;
-	r1 = s1-v1*a2/a;
+	r1 = addD(s1, scaleD(v1, -(double)a2 / a));
 	return 1;
 }
 }
-typedef Point<double> P;
+using P = PointD;
 bool eq(P a, P b) {
-	return (a-b).dist()<1e-8;
+	return sqrt(norm(subD(a, b))) < 1e-8;
 }
 int main() {
 	rep(t,0,1000000) {
@@ -43,7 +42,8 @@ int main() {
 		auto res = oldImpl::segmentIntersection(a,b,c,d, tmp1, tmp2);
 		auto res2 = segInter(a,b,c,d);
 		if (res != sz(res2)) {
-			cout<<a<<' '<<b<<' '<<c<<' '<<d<<endl;
+			cout << a.first << ',' << a.second << ' ' << b.first << ',' << b.second << ' '
+			     << c.first << ',' << c.second << ' ' << d.first << ',' << d.second << endl;
 			cout<<"old: "<<res<<" new: "<<sz(res2)<<endl;
 		}
 		assert(res==sz(res2));

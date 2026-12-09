@@ -1,68 +1,21 @@
 /**
- * Author: Ulf Lundstrom with inspiration from tinyKACTL
- * Date: 2009-04-14
+ * Author: Ulf Lundstrom
  * License: CC0
- * Source:
- * Description: Class to handle points in 3D space.
- * 	T can be e.g. double or long long.
- * Usage:
- * Status: tested, except for phi and theta
+ * Source: tinyKACTL
+ * Description: 3D point helpers using array<double, 3>.
  */
 #pragma once
 
-template <class T> struct Point3D {
-  typedef Point3D P;
-  T x, y, z;
-  explicit Point3D(T x = 0, T y = 0, T z = 0) : x(x), y(y), z(z) {}
-  bool operator<(P p) const {
-    return tie(x, y, z) < tie(p.x, p.y, p.z);
-  }
-  bool operator==(P p) const {
-    return tie(x, y, z) == tie(p.x, p.y, p.z);
-  }
-  P operator+(P p) const {
-    return P(x + p.x, y + p.y, z + p.z);
-  }
-  P operator-(P p) const {
-    return P(x - p.x, y - p.y, z - p.z);
-  }
-  P operator*(T d) const {
-    return P(x * d, y * d, z * d);
-  }
-  P operator/(T d) const {
-    return P(x / d, y / d, z / d);
-  }
-  T dot(P p) const {
-    return x * p.x + y * p.y + z * p.z;
-  }
-  P cross(P p) const {
-    return P(y * p.z - z * p.y, z * p.x - x * p.z, x * p.y - y * p.x);
-  }
-  T dist2() const {
-    return x * x + y * y + z * z;
-  }
-  double dist() const {
-    return sqrt((double)dist2());
-  }
-  // Azimuthal angle (longitude) to x-axis in interval [-pi, pi]
-  double phi() const {
-    return atan2(y, x);
-  }
-  // Zenith angle (latitude) to the z-axis in interval [0, pi]
-  double theta() const {
-    return atan2(sqrt(x * x + y * y), z);
-  }
-  P unit() const {
-    return *this / (T)dist();
-  } // makes dist()=1
-  // returns unit vector normal to *this and p
-  P normal(P p) const {
-    return cross(p).unit();
-  }
-  // returns point rotated 'angle' radians ccw around axis
-  P rotate(double angle, P axis) const {
-    double s = sin(angle), c = cos(angle);
-    P u = axis.unit();
-    return u * dot(u) * (1 - c) + (*this) * c - cross(u) * s;
-  }
-};
+using Point3D = array<double, 3>;
+
+inline Point3D sub3(Point3D a, Point3D b) {
+  return {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+}
+inline Point3D scale3(Point3D a, double k) { return {a[0] * k, a[1] * k, a[2] * k}; }
+inline double dot3(Point3D a, Point3D b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+inline Point3D cross3(Point3D a, Point3D b) {
+  return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]};
+}

@@ -7,7 +7,7 @@
  * Description: fft(a) computes $\hat f(k) = \sum_x a[x] \exp(2\pi i \cdot k x / N)$ for all $k$. N must be a power of 2.
    Useful for convolution:
    \texttt{conv(a, b) = c}, where $c[x] = \sum a[i]b[x-i]$.
-   For convolution of complex numbers or more than two vectors: FFT, multiply
+   For convolution of real/imaginary pairs or more than two vectors: FFT, multiply
    pointwise, divide by n, reverse(start+1, end), FFT back.
    Rounding is safe if $(\sum a_i^2 + \sum b_i^2)\log_2{N} < 9\cdot10^{14}$
    (in practice $10^{16}$; higher for random inputs).
@@ -19,17 +19,31 @@
  */
 #pragma once
 
-typedef complex<double> C;
+using C = pair<double, double>;
+using CL = pair<long double, long double>;
+C fftAdd(C a, C b) { return {a.first + b.first, a.second + b.second}; }
+C fftSub(C a, C b) { return {a.first - b.first, a.second - b.second}; }
+C fftMul(C a, C b) {
+  return {a.first * b.first - a.second * b.second, a.first * b.second + a.second * b.first};
+}
+C fftScale(C a, double k) { return {a.first * k, a.second * k}; }
+C fftConj(C a) { return {a.first, -a.second}; }
+CL fftMulL(CL a, CL b) {
+  return {a.first * b.first - a.second * b.second, a.first * b.second + a.second * b.first};
+}
 void fft(vector<C> &a) {
   int n = static_cast<int>((a).size()), L = 31 - __builtin_clz(n);
-  static vector<complex<long double>> R(2, 1);
-  static vector<C> rt(2, 1); // (^ 10% faster if double)
+  static vector<CL> R(2, CL{1, 0});
+  static vector<C> rt(2, C{1, 0});
   for (static int k = 2; k < n; k *= 2) {
     R.resize(n);
     rt.resize(n);
-    auto x = polar(1.0L, acos(-1.0L) / k);
-    for (int i = k; i < (2 * k); ++i)
-      rt[i] = R[i] = i & 1 ? R[i / 2] * x : R[i / 2];
+    long double angle = acos(-1.0L) / k;
+    CL x{cos(angle), sin(angle)};
+    for (int i = k; i < (2 * k); ++i) {
+      R[i] = i & 1 ? fftMulL(R[i / 2], x) : R[i / 2];
+      rt[i] = {(double)R[i].first, (double)R[i].second};
+    }
   }
   vector<int> rev(n);
   for (int i = 0; i < (n); ++i)
@@ -40,11 +54,9 @@ void fft(vector<C> &a) {
   for (int k = 1; k < n; k *= 2)
     for (int i = 0; i < n; i += 2 * k)
       for (int j = 0; j < (k); ++j) {
-        // C z = rt[j+k] * a[i+j+k]; // (25% faster if hand-rolled)  /// include-line
-        auto x = (double *)&rt[j + k], y = (double *)&a[i + j + k]; /// exclude-line
-        C z(x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]);  /// exclude-line
-        a[i + j + k] = a[i + j] - z;
-        a[i + j] += z;
+        C z = fftMul(rt[j + k], a[i + j + k]);
+        a[i + j + k] = fftSub(a[i + j], z);
+        a[i + j] = fftAdd(a[i + j], z);
       }
 }
 vector<double> conv(const vector<double> &a, const vector<double> &b) {
@@ -53,16 +65,17 @@ vector<double> conv(const vector<double> &a, const vector<double> &b) {
   vector<double> res(static_cast<int>((a).size()) + static_cast<int>((b).size()) - 1);
   int L = 32 - __builtin_clz(static_cast<int>((res).size())), n = 1 << L;
   vector<C> in(n), out(n);
-  copy(begin(a), end(a), begin(in));
+  for (int i = 0; i < static_cast<int>(a.size()); ++i)
+    in[i] = {a[i], 0};
   for (int i = 0; i < (static_cast<int>((b).size())); ++i)
-    in[i].imag(b[i]);
+    in[i].second = b[i];
   fft(in);
   for (C &x : in)
-    x *= x;
+    x = fftMul(x, x);
   for (int i = 0; i < (n); ++i)
-    out[i] = in[-i & (n - 1)] - conj(in[i]);
+    out[i] = fftSub(in[-i & (n - 1)], fftConj(in[i]));
   fft(out);
   for (int i = 0; i < (static_cast<int>((res).size())); ++i)
-    res[i] = imag(out[i]) / (4 * n);
+    res[i] = out[i].second / (4 * n);
   return res;
 }

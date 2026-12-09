@@ -18,24 +18,21 @@ namespace old {
 #include "../../content/geometry/OnSegment.h"
 #include "../../content/geometry/SegmentDistance.h"
 
-template<class It, class P>
-bool insidePolygon(It begin, It end, const P& p,
-		bool strict = true) {
-	int n = 0; //number of isects with line from p to (inf,p.y)
-	for (It i = begin, j = end-1; i != end; j = i++) {
-		//if p is on edge of polygon
-		if (onSegment(*i, *j, p)) return !strict;
-		//or: if (segDist(*i, *j, p) <= epsilon) return !strict;
-		//increment n if segment intersects line from p
-		n += (max(i->y,j->y) > p.y && min(i->y,j->y) <= p.y &&
-				((*j-*i).cross(p-*i) > 0) == (i->y <= p.y));
+bool insidePolygon(const vector<PointD> &poly, PointD p, bool strict = true) {
+	int n = 0;
+	for (int i = 0, j = (int)poly.size() - 1; i < (int)poly.size(); j = i++) {
+		if (onSegment(poly[i], poly[j], p)) return !strict;
+		n += (max(poly[i].second, poly[j].second) > p.second &&
+		      min(poly[i].second, poly[j].second) <= p.second &&
+		      (cross(subD(poly[j], poly[i]), subD(p, poly[i])) > 0) ==
+			      (poly[i].second <= p.second));
 	}
-	return n&1; //inside if odd number of intersections
+	return n & 1;
 }
 }
-typedef Point<double> P;
+using P = PointD;
 bool eq(P a, P b) {
-	return (a-b).dist()<EPS;
+	return sqrt(norm(subD(a, b))) < EPS;
 }
 const int NUMPOLY=100;
 const int PTPERPOLY=100;
@@ -47,8 +44,8 @@ void test(int numPts, int range) {
 		poly = genPolygon(poly);
 		rep(i,0,PTPERPOLY){
 			P p(rand()%range, rand()%range);
-			assert(inPolygon(poly, p, true) == old::insidePolygon(all(poly), p, true));
-			assert(inPolygon(poly, p, false) == old::insidePolygon(all(poly), p, false));
+			assert(inPolygon(poly, p, true) == old::insidePolygon(poly, p, true));
+			assert(inPolygon(poly, p, false) == old::insidePolygon(poly, p, false));
 		}
 	}
 

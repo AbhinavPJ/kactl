@@ -19,12 +19,17 @@
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<long long, long long>;
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline P perpLL(P a) { return {-a.second, a.first}; }
+inline long long cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline long long cross(P a, P b, P c) { return cross(subLL(b, a), subLL(c, a)); }
+inline int sgn(long long x) { return (x > 0) - (x < 0); }
 
-template <class P> int extrVertex(vector<P> &poly, P dir) {
+int extrVertex(vector<P> &poly, P dir) {
   int n = static_cast<int>((poly).size()), lo = 0, hi = n;
   auto cmp = [&](int i, int j) {
-    return sgn(dir.perp().cross(poly[i % n] - poly[j % n]));
+    return sgn(cross(perpLL(dir), subLL(poly[i % n], poly[j % n])));
   };
   auto isExtrVertex = [&](int i) {
     return cmp(i + 1, i) >= 0 && cmp(i, i - 1 + n) < 0;
@@ -41,10 +46,10 @@ template <class P> int extrVertex(vector<P> &poly, P dir) {
   return lo;
 }
 
-template <class P> array<int, 2> lineHull(P a, P b, vector<P> &poly) {
-  int endA = extrVertex(poly, (a - b).perp());
-  int endB = extrVertex(poly, (b - a).perp());
-  auto cmpLine = [&](int i) { return sgn(a.cross(poly[i], b)); };
+array<int, 2> lineHull(P a, P b, vector<P> &poly) {
+  int endA = extrVertex(poly, perpLL(subLL(a, b)));
+  int endB = extrVertex(poly, perpLL(subLL(b, a)));
+  auto cmpLine = [&](int i) { return sgn(cross(a, poly[i], b)); };
   if (cmpLine(endA) < 0 || cmpLine(endB) > 0)
     return {-1, -1};
   array<int, 2> res;

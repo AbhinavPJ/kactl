@@ -1,8 +1,5 @@
 #pragma once
 
-#include "../../content/geometry/Point.h"
-
-template <class T=double>
-Point<T> randIntPt(int lim) {
-	return Point<T>(rand()%(lim*2) - lim, rand()%(lim*2)-lim);
+pair<double, double> randIntPt(int lim) {
+	return {double(rand()%(lim*2) - lim), double(rand()%(lim*2)-lim)};
 }

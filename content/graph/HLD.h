@@ -15,16 +15,64 @@
  */
 #pragma once
 
-#include "../data-structures/LazySegmentTree.h"
+const int hldInf = 1e9;
+struct HLDNode {
+  HLDNode *l = 0, *r = 0;
+  int lo, hi, mset = hldInf, madd = 0, val = -hldInf;
+  HLDNode(int lo, int hi) : lo(lo), hi(hi) {}
+  int query(int L, int R) {
+    if (R <= lo || hi <= L)
+      return -hldInf;
+    if (L <= lo && hi <= R)
+      return val;
+    push();
+    return max(l->query(L, R), r->query(L, R));
+  }
+  void set(int L, int R, int x) {
+    if (R <= lo || hi <= L)
+      return;
+    if (L <= lo && hi <= R)
+      mset = val = x, madd = 0;
+    else {
+      push(), l->set(L, R, x), r->set(L, R, x);
+      val = max(l->val, r->val);
+    }
+  }
+  void add(int L, int R, int x) {
+    if (R <= lo || hi <= L)
+      return;
+    if (L <= lo && hi <= R) {
+      if (mset != hldInf)
+        mset += x;
+      else
+        madd += x;
+      val += x;
+    } else {
+      push(), l->add(L, R, x), r->add(L, R, x);
+      val = max(l->val, r->val);
+    }
+  }
+  void push() {
+    if (!l) {
+      int mid = lo + (hi - lo) / 2;
+      l = new HLDNode(lo, mid);
+      r = new HLDNode(mid, hi);
+    }
+    if (mset != hldInf)
+      l->set(lo, hi, mset), r->set(lo, hi, mset), mset = hldInf;
+    else if (madd)
+      l->add(lo, hi, madd), r->add(lo, hi, madd), madd = 0;
+  }
+};
 
 template <bool VALS_EDGES> struct HLD {
   int N, tim = 0;
   vector<vector<int>> adj;
   vector<int> par, siz, rt, pos;
-  Node *tree;
+  HLDNode *tree;
   HLD(vector<vector<int>> adj_)
       : N(static_cast<int>((adj_).size())), adj(adj_), par(N, -1), siz(N, 1), rt(N),
-        pos(N), tree(new Node(0, N)) {
+        pos(N), tree(new HLDNode(0, N)) {
     dfsSz(0);
     dfsHld(0);
   }

@@ -16,10 +16,16 @@
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<double, double>;
+inline P subD(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline P addD(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline P divD(P a, double k) { return {a.first / k, a.second / k}; }
+inline double dot(P a, P b) { return a.first * b.first + a.second * b.second; }
+inline double cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline double norm(P a) { return dot(a, a); }
 
-typedef Point<double> P;
 P linearTransformation(P p0, P p1, P q0, P q1, P r) {
-  P dp = p1 - p0, dq = q1 - q0, num(dp.cross(dq), dp.dot(dq));
-  return q0 + P((r - p0).cross(num), (r - p0).dot(num)) / dp.dist2();
+  P dp = subD(p1, p0), dq = subD(q1, q0), num{cross(dp, dq), dot(dp, dq)};
+  P v{cross(subD(r, p0), num), dot(subD(r, p0), num)};
+  return addD(q0, divD(v, norm(dp)));
 }

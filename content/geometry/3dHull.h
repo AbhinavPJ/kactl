@@ -10,9 +10,13 @@
  */
 #pragma once
 
-#include "Point3D.h"
-
-typedef Point3D<double> P3;
+using P3 = array<double, 3>;
+inline P3 sub3(P3 a, P3 b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+inline P3 scale3(P3 a, double k) { return {a[0] * k, a[1] * k, a[2] * k}; }
+inline double dot3(P3 a, P3 b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+inline P3 cross3(P3 a, P3 b) {
+  return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+}
 
 struct PR {
   void ins(int x) {
@@ -38,9 +42,9 @@ vector<F> hull3d(const vector<P3> &A) {
                        vector<PR>(static_cast<int>((A).size()), {-1, -1}));
   vector<F> FS;
   auto mf = [&](int i, int j, int k, int l) {
-    P3 q = (A[j] - A[i]).cross((A[k] - A[i]));
-    if (q.dot(A[l]) > q.dot(A[i]))
-      q = q * -1;
+    P3 q = cross3(sub3(A[j], A[i]), sub3(A[k], A[i]));
+    if (dot3(q, A[l]) > dot3(q, A[i]))
+      q = scale3(q, -1);
     F f{q, i, j, k};
     E[f.a][f.b].ins(k);
     E[f.a][f.c].ins(j);
@@ -55,7 +59,7 @@ vector<F> hull3d(const vector<P3> &A) {
   for (int i = 4; i < (static_cast<int>((A).size())); ++i) {
     for (int j = 0; j < (static_cast<int>((FS).size())); ++j) {
       F f = FS[j];
-      if (f.q.dot(A[i]) > f.q.dot(A[f.a])) {
+      if (dot3(f.q, A[i]) > dot3(f.q, A[f.a])) {
         E[f.a][f.b].rem(f.c);
         E[f.a][f.c].rem(f.b);
         E[f.b][f.c].rem(f.a);
@@ -75,7 +79,7 @@ vector<F> hull3d(const vector<P3> &A) {
     }
   }
   for (F &it : FS)
-    if ((A[it.b] - A[it.a]).cross(A[it.c] - A[it.a]).dot(it.q) <= 0)
+    if (dot3(cross3(sub3(A[it.b], A[it.a]), sub3(A[it.c], A[it.a])), it.q) <= 0)
       swap(it.c, it.b);
   return FS;
 };

@@ -1,72 +1,34 @@
 /**
  * Author: Ulf Lundstrom
- * Date: 2009-02-26
  * License: CC0
  * Source: My head with inspiration from tinyKACTL
- * Description: Class to handle points in the plane.
- * 	T can be e.g. double or long long. (Avoid int.)
- * Status: Works fine, used a lot
+ * Description: 2D point helpers using pair<long long, long long> for integer coordinates
+ * and pair<double, double> for floating point.
  */
 #pragma once
 
-template <class T> int sgn(T x) {
-  return (x > 0) - (x < 0);
+using PointLL = pair<long long, long long>;
+using PointD = pair<double, double>;
+
+inline int sgn(int x) { return (x > 0) - (x < 0); }
+inline int sgn(long long x) { return (x > 0) - (x < 0); }
+inline int sgn(double x) { return (x > 0) - (x < 0); }
+
+inline PointLL addLL(PointLL a, PointLL b) { return {a.first + b.first, a.second + b.second}; }
+inline PointLL subLL(PointLL a, PointLL b) { return {a.first - b.first, a.second - b.second}; }
+inline PointLL perpLL(PointLL a) { return {-a.second, a.first}; }
+inline PointD addD(PointD a, PointD b) { return {a.first + b.first, a.second + b.second}; }
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline PointD scaleD(PointD a, double k) { return {a.first * k, a.second * k}; }
+inline PointD divD(PointD a, double k) { return {a.first / k, a.second / k}; }
+inline PointD perpD(PointD a) { return {-a.second, a.first}; }
+inline long long dot(PointLL a, PointLL b) { return a.first * b.first + a.second * b.second; }
+inline double dot(PointD a, PointD b) { return a.first * b.first + a.second * b.second; }
+inline long long cross(PointLL a, PointLL b) { return a.first * b.second - a.second * b.first; }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline long long norm(PointLL a) { return dot(a, a); }
+inline double norm(PointD a) { return dot(a, a); }
+inline long long cross(PointLL a, PointLL b, PointLL c) {
+  return cross(subLL(b, a), subLL(c, a));
 }
-template <class T> struct Point {
-  typedef Point P;
-  T x, y;
-  explicit Point(T x = 0, T y = 0) : x(x), y(y) {}
-  bool operator<(P p) const {
-    return tie(x, y) < tie(p.x, p.y);
-  }
-  bool operator==(P p) const {
-    return tie(x, y) == tie(p.x, p.y);
-  }
-  P operator+(P p) const {
-    return P(x + p.x, y + p.y);
-  }
-  P operator-(P p) const {
-    return P(x - p.x, y - p.y);
-  }
-  P operator*(T d) const {
-    return P(x * d, y * d);
-  }
-  P operator/(T d) const {
-    return P(x / d, y / d);
-  }
-  T dot(P p) const {
-    return x * p.x + y * p.y;
-  }
-  T cross(P p) const {
-    return x * p.y - y * p.x;
-  }
-  T cross(P a, P b) const {
-    return (a - *this).cross(b - *this);
-  }
-  T dist2() const {
-    return x * x + y * y;
-  }
-  double dist() const {
-    return sqrt((double)dist2());
-  }
-  // angle to x-axis in interval [-pi, pi]
-  double angle() const {
-    return atan2(y, x);
-  }
-  P unit() const {
-    return *this / dist();
-  } // makes dist()=1
-  P perp() const {
-    return P(-y, x);
-  } // rotates +90 degrees
-  P normal() const {
-    return perp().unit();
-  }
-  // returns point rotated 'a' radians ccw around the origin
-  P rotate(double a) const {
-    return P(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a));
-  }
-  friend ostream &operator<<(ostream &os, P p) {
-    return os << "(" << p.x << "," << p.y << ")";
-  }
-};
+inline double cross(PointD a, PointD b, PointD c) { return cross(subD(b, a), subD(c, a)); }

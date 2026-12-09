@@ -5,20 +5,26 @@
  * Source: https://vlecomte.github.io/cp-geo.pdf
  * Description: Finds the intersection between a circle and a line.
  * Returns a vector of either 0, 1, or 2 intersection points.
- * P is intended to be Point<double>.
+ * Uses pair<double, double> coordinates.
  * Status: unit tested
  */
 
 #pragma once
 
-#include "Point.h"
+using PointD = pair<double, double>;
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline PointD addD(PointD a, PointD b) { return {a.first + b.first, a.second + b.second}; }
+inline PointD scaleD(PointD a, double k) { return {a.first * k, a.second * k}; }
+inline double dot(PointD a, PointD b) { return a.first * b.first + a.second * b.second; }
+inline double norm(PointD a) { return dot(a, a); }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline double cross(PointD a, PointD b, PointD c) { return cross(subD(b, a), subD(c, a)); }
 
-template<class P>
-vector<P> circleLine(P c, double r, P a, P b) {
-	P ab = b - a, p = a + ab * (c-a).dot(ab) / ab.dist2();
-	double s = a.cross(b, c), h2 = r*r - s*s / ab.dist2();
+vector<PointD> circleLine(PointD c, double r, PointD a, PointD b) {
+	PointD ab = subD(b, a), p = addD(a, scaleD(ab, dot(subD(c, a), ab) / norm(ab)));
+	double s = cross(a, b, c), h2 = r*r - s*s / norm(ab);
 	if (h2 < 0) return {};
 	if (h2 == 0) return {p};
-	P h = ab.unit() * sqrt(h2);
-	return {p - h, p + h};
+	PointD h = scaleD(ab, sqrt(h2 / norm(ab)));
+	return {subD(p, h), addD(p, h)};
 }

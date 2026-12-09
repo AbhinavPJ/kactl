@@ -7,9 +7,7 @@
 \begin{minipage}{75mm}
 Returns the signed distance between point p and the line containing points a and b.
 Positive value on left side and negative on right as seen from a towards b. a==b gives nan.
-P is supposed to be Point<T> or Point3D<T> where T is e.g. double or long long.
-It uses products in intermediate steps so watch out for overflow if using int or long long.
-Using Point3D will always give a non-negative distance. For Point3D, call .dist on the result of the cross product.
+The 2D overload uses PointD and returns a signed distance; the 3D overload uses Point3D and returns a non-negative distance.
 \end{minipage}
 \begin{minipage}{15mm}
 \includegraphics[width=\textwidth]{content/geometry/lineDistance}
@@ -18,8 +16,22 @@ Using Point3D will always give a non-negative distance. For Point3D, call .dist 
  */
 #pragma once
 
-#include "Point.h"
+using PointD = pair<double, double>;
+using Point3D = array<double, 3>;
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline double norm(PointD a) { return a.first * a.first + a.second * a.second; }
+inline Point3D sub3(Point3D a, Point3D b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+inline double dot3(Point3D a, Point3D b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+inline Point3D cross3(Point3D a, Point3D b) {
+  return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+}
 
-template <class P> double lineDist(P a, P b, P p) {
-  return (double)(b - a).cross(p - a) / (b - a).dist();
+double lineDist(PointD a, PointD b, PointD p) {
+  return cross(subD(b, a), subD(p, a)) / sqrt(norm(subD(b, a)));
+}
+
+double lineDist(Point3D a, Point3D b, Point3D p) {
+  Point3D c = cross3(sub3(b, a), sub3(p, a));
+  return sqrt(dot3(c, c)) / sqrt(dot3(sub3(b, a), sub3(b, a)));
 }

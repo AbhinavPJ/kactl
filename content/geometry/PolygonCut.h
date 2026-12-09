@@ -14,21 +14,25 @@
 \end{minipage}
  * Usage:
  * 	vector<P> p = ...;
- * 	p = polygonCut(p, P(0,0), P(1,0));
+ * 	p = polygonCut(p, {0,0}, {1,0});
  * Status: tested but not extensively
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<double, double>;
+inline P addD(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline P subD(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline P scaleD(P a, double k) { return {a.first * k, a.second * k}; }
+inline double cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline double cross(P a, P b, P c) { return cross(subD(b, a), subD(c, a)); }
 
-typedef Point<double> P;
 vector<P> polygonCut(const vector<P> &poly, P s, P e) {
   vector<P> res;
   for (int i = 0; i < (static_cast<int>((poly).size())); ++i) {
     P cur = poly[i], prev = i ? poly[i - 1] : poly.back();
-    auto a = s.cross(e, cur), b = s.cross(e, prev);
+    auto a = cross(s, e, cur), b = cross(s, e, prev);
     if ((a < 0) != (b < 0))
-      res.push_back(cur + (prev - cur) * (a / (a - b)));
+      res.push_back(addD(cur, scaleD(subD(prev, cur), a / (a - b))));
     if (a < 0)
       res.push_back(cur);
   }

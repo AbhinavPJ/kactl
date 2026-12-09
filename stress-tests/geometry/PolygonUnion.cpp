@@ -11,12 +11,19 @@ typedef long long ll;
 typedef pair<int, int> pii;
 typedef vector<int> vi;
 
-#include "../../content/geometry/Point.h"
+namespace sideOfSnippet {
 #include "../../content/geometry/sideOf.h"
+}
+namespace polygonAreaSnippet {
 #include "../../content/geometry/PolygonArea.h"
+}
+namespace polygonUnionSnippet {
 #include "../../content/geometry/PolygonUnion.h"
+}
 #include "../utilities/genPolygon.h"
 #include "../utilities/random.h"
+
+using P = pair<double, double>;
 
 namespace blackhorse {
 
@@ -102,8 +109,6 @@ double polygonUnion(vector<vector<P>> &polygons, int lim) {
 } // namespace approximate
 
 namespace lovelive {
-#define re real
-#define im imag
 #define pb push_back
 #define fir first
 #define sec second
@@ -111,13 +116,16 @@ typedef double db;
 const db pi = acos(db(-1));
 inline int sgn(db x) { return (x > 1e-8) - (x < -1e-8); }
 
-typedef complex<db> cpoi;
+using cpoi = pair<db, db>;
+cpoi sub(cpoi a, cpoi b) { return {a.first - b.first, a.second - b.second}; }
+db dot(cpoi a, cpoi b) { return a.first * b.first + a.second * b.second; }
+db cross(cpoi a, cpoi b) { return a.first * b.second - a.second * b.first; }
 db polygon_union(vector<cpoi> py[], int n) {
 	auto ratio = [](cpoi &a, cpoi &b, cpoi &c) {
-		cpoi x = b - a, y = c - a;
-		if (sgn(re(x)) == 0)
-			return im(y) / im(x);
-		return re(y) / re(x);
+		cpoi x = sub(b, a), y = sub(c, a);
+		if (sgn(x.first) == 0)
+			return y.second / x.second;
+		return y.first / x.first;
 	};
 	db ret = 0;
 	for (int i = 0; i < n; ++i)
@@ -128,16 +136,17 @@ db polygon_union(vector<cpoi> py[], int n) {
 				if (i != j)
 					for (size_t u = 0; u < py[j].size(); ++u) {
 						cpoi c = py[j][u], d = py[j][(u + 1) % py[j].size()];
-						int sc = sgn(im(conj(b - a) * (c - a)));
-						int sd = sgn(im(conj(b - a) * (d - a)));
+						cpoi ba = sub(b, a), ca = sub(c, a), da = sub(d, a);
+						int sc = sgn(cross(ba, ca));
+						int sd = sgn(cross(ba, da));
 						if (!sc && !sd) {
-							if (sgn(re(conj(b - a) * (d - c))) > 0 && i > j) {
+							if (sgn(dot(ba, sub(d, c))) > 0 && i > j) {
 								segs.pb({ratio(a, b, c), +1});
 								segs.pb({ratio(a, b, d), -1});
 							}
 						} else {
-							db sa = im(conj(d - c) * (a - c));
-							db sb = im(conj(d - c) * (b - c));
+							db sa = cross(sub(d, c), sub(a, c));
+							db sb = cross(sub(d, c), sub(b, c));
 							if (sc >= 0 && sd < 0)
 								segs.pb({sa / (sa - sb), 1});
 							else if (sc < 0 && sd >= 0)
@@ -155,7 +164,7 @@ db polygon_union(vector<cpoi> py[], int n) {
 				cnt += segs[j].sec;
 				pre = cur;
 			}
-			ret += im(conj(a) * b) * sum;
+			ret += cross(a, b) * sum;
 		}
 	ret = abs(ret) * 0.5;
 	return ret;
@@ -177,23 +186,23 @@ void testRandom(int n, int numPts = 10, int lim = 5, bool brute = false) {
 			pts.push_back(randPt(lim)); // rndEps(lim, 1e-10));
 		}
 		polygons.push_back(genPolygon(pts));
-		if (polygonArea2(polygons.back()) < 0) {
+		if (polygonAreaSnippet::polygonArea2(polygons.back()) < 0) {
 			reverse(all(polygons.back()));
 		}
 	}
-	auto val1 = polyUnion(polygons);
+	auto val1 = polygonUnionSnippet::polyUnion(polygons);
 	vector<vector<blackhorse::pt>> polygons2;
 	for (auto i : polygons) {
 		vector<blackhorse::pt> t;
 		for (auto j : i)
-			t.push_back({j.x, j.y});
+			t.push_back({j.first, j.second});
 		polygons2.push_back(t);
 	}
 	vector<vector<lovelive::cpoi>> polygons3;
 	for (auto i : polygons) {
 		vector<lovelive::cpoi> t;
 		for (auto j : i)
-			t.push_back({j.x, j.y});
+			t.push_back({j.first, j.second});
 		polygons3.push_back(t);
 	}
 	auto val3 = blackhorse::polygon_union(polygons2.data(), sz(polygons2));
@@ -201,7 +210,7 @@ void testRandom(int n, int numPts = 10, int lim = 5, bool brute = false) {
 	if (abs(val1 - val3) > 1e-8 || abs(val1 - val4) > 1e-8) {
 		rep(i, 0, n) {
 			for (auto &x : polygons[i]) {
-				cout << x << ' ';
+				cout << x.first << ',' << x.second << ' ';
 			}
 			cout << endl;
 		}

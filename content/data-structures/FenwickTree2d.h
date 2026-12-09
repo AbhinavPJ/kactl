@@ -10,11 +10,24 @@
  */
 #pragma once
 
-#include "FenwickTree.h"
+struct FenwickTree2dFT {
+  vector<long long> s;
+  FenwickTree2dFT(int n) : s(n) {}
+  void update(int pos, long long dif) {
+    for (; pos < static_cast<int>(s.size()); pos |= pos + 1)
+      s[pos] += dif;
+  }
+  long long query(int pos) {
+    long long res = 0;
+    for (; pos > 0; pos &= pos - 1)
+      res += s[pos - 1];
+    return res;
+  }
+};
 
 struct FT2 {
   vector<vector<int>> ys;
-  vector<FT> ft;
+  vector<FenwickTree2dFT> ft;
   FT2(int limx) : ys(limx) {}
   void fakeUpdate(int x, int y) {
     for (; x < static_cast<int>((ys).size()); x |= x + 1)

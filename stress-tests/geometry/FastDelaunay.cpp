@@ -2,15 +2,23 @@
 
 // #define TEST_PERF
 
+namespace convexHullSnippet {
 #include "../../content/geometry/ConvexHull.h"
+}
+namespace polygonAreaSnippet {
 #include "../../content/geometry/PolygonArea.h"
+}
 
 #define P P2
+namespace circumcircleSnippet {
 #include "../../content/geometry/circumcircle.h"
+}
 #undef P
 
-P2 top(Point<long long> x) {
-  return P2((double)x.x, (double)x.y);
+using P = pair<long long, long long>;
+using P2 = pair<double, double>;
+P2 top(P x) {
+	return P2((double)x.first, (double)x.second);
 }
 
 struct Bumpalloc {
@@ -38,13 +46,15 @@ struct Bumpalloc {
 #ifndef TEST_PERF
 #define new bumpalloc =
 #endif
+namespace fastDelaunaySnippet {
 #include "../../content/geometry/FastDelaunay.h"
+}
 #ifndef TEST_PERF
 #undef new
 #endif
 
 template <class A, class F> void dela(A &v, F f) {
-  auto ret = triangulate(v);
+  auto ret = fastDelaunaySnippet::triangulate(v);
   assert(sz(ret) % 3 == 0);
   map<P, int> lut;
   rep(i, 0, sz(v)) lut[v[i]] = i;
@@ -71,12 +81,12 @@ int main1() {
       }
 
       auto coc = [&](int i, int j, int k, int l) {
-        double a = (ps[i] - ps[j]).dist();
-        double b = (ps[j] - ps[k]).dist();
-        double c = (ps[k] - ps[l]).dist();
-        double d = (ps[l] - ps[i]).dist();
-        double e = (ps[i] - ps[k]).dist();
-        double f = (ps[j] - ps[l]).dist();
+        double a = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[i], ps[j])));
+        double b = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[j], ps[k])));
+        double c = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[k], ps[l])));
+        double d = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[l], ps[i])));
+        double e = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[i], ps[k])));
+        double f = sqrt(fastDelaunaySnippet::norm(fastDelaunaySnippet::subLL(ps[j], ps[l])));
         double q = a * c + b * d - e * f;
         return abs(q) < 1e-4;
       };
@@ -90,7 +100,7 @@ int main1() {
       if (false)
         rep(i, 0, N) rep(j, 0, i) rep(k, 0, j) {
           // colinear
-          if (ps[i].cross(ps[j], ps[k]) == 0) {
+          if (fastDelaunaySnippet::cross(ps[i], ps[j], ps[k]) == 0) {
             goto fail;
           }
         }
@@ -105,13 +115,15 @@ int main1() {
 
       bool allColinear = true;
       if (N >= 3) {
-        rep(i, 2, N) if ((ps[i] - ps[0]).cross(ps[1] - ps[0])) allColinear = false;
+        rep(i, 2, N) if (fastDelaunaySnippet::cross(
+                fastDelaunaySnippet::subLL(ps[i], ps[0]),
+                fastDelaunaySnippet::subLL(ps[1], ps[0]))) allColinear = false;
       }
 
       auto fail = [&]() {
         cout << "Points:" << endl;
         for (auto &p : ps) {
-          cout << p.x << ' ' << p.y << endl;
+          cout << p.first << ' ' << p.second << endl;
         }
 
         cout << "Triangles:" << endl;
@@ -127,14 +139,15 @@ int main1() {
       dela(ps, [&](int i, int j, int k) {
         any = true;
         used[i] = used[j] = used[k] = 1;
-        ll ar = ps[i].cross(ps[j], ps[k]);
+        ll ar = fastDelaunaySnippet::cross(ps[i], ps[j], ps[k]);
         if (ar <= 0)
           fail();
         sumar += ar;
-        P2 c = ccCenter(top(ps[i]), top(ps[j]), top(ps[k]));
-        double ra = ccRadius(top(ps[i]), top(ps[j]), top(ps[k]));
+        P2 c = circumcircleSnippet::ccCenter(top(ps[i]), top(ps[j]), top(ps[k]));
+        double ra = circumcircleSnippet::ccRadius(top(ps[i]), top(ps[j]), top(ps[k]));
         rep(l, 0, N) {
-          if ((top(ps[l]) - c).dist() < ra - 1e-5)
+          if (sqrt(circumcircleSnippet::norm(
+                  circumcircleSnippet::subD(top(ps[l]), c))) < ra - 1e-5)
             fail();
         }
       });
@@ -144,8 +157,8 @@ int main1() {
         assert(!any);
       }
 
-      vector<P> hull = convexHull(ps);
-      ll ar2 = polygonArea2(hull);
+      vector<P> hull = convexHullSnippet::convexHull(ps);
+      ll ar2 = polygonAreaSnippet::polygonArea2(hull);
       if (ar2 != sumar)
         fail();
 
@@ -170,7 +183,7 @@ int main2() {
   ps.erase(unique(all(ps)), ps.end());
 
   cout << sz(ps) << endl;
-  triangulate(ps);
+  fastDelaunaySnippet::triangulate(ps);
   return 0;
 }
 

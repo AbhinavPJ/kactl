@@ -15,14 +15,21 @@ The circumcirle of a triangle is the circle intersecting all three vertices. ccR
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<double, double>;
+inline P addD(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline P subD(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline P scaleD(P a, double k) { return {a.first * k, a.second * k}; }
+inline P divD(P a, double k) { return {a.first / k, a.second / k}; }
+inline P perpD(P a) { return {-a.second, a.first}; }
+inline double norm(P a) { return a.first * a.first + a.second * a.second; }
+inline double cross(P a, P b) { return a.first * b.second - a.second * b.first; }
 
-typedef Point<double> P;
 double ccRadius(P A, P B, P C) {
-  return (B - A).dist() * (C - B).dist() * (A - C).dist() / abs((B - A).cross(C - A)) /
-         2;
+  return sqrt(norm(subD(B, A))) * sqrt(norm(subD(C, B))) * sqrt(norm(subD(A, C))) /
+         abs(cross(subD(B, A), subD(C, A))) / 2;
 }
 P ccCenter(P A, P B, P C) {
-  P b = C - A, c = B - A;
-  return A + (b * c.dist2() - c * b.dist2()).perp() / b.cross(c) / 2;
+  P b = subD(C, A), c = subD(B, A);
+  P v = subD(scaleD(b, norm(c)), scaleD(c, norm(b)));
+  return addD(A, divD(perpD(v), 2 * cross(b, c)));
 }

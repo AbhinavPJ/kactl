@@ -11,7 +11,8 @@
 #pragma once
 
 #include <limits>
-#include "SolveLinear.h"
+
+const double eps = 1e-12;
 
 int solveLinear2(vector<vector<double>> &A, vector<double> &b, vector<double> &x) {
   int n = static_cast<int>(A.size()), m = static_cast<int>(x.size()), rank = 0, br, bc;

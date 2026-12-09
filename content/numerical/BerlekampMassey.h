@@ -14,7 +14,14 @@
  */
 #pragma once
 
-#include "../number-theory/ModPow.h"
+const long long berlekampMasseyMod = 1000000007;
+long long berlekampMasseyPow(long long b, long long e) {
+  long long ans = 1;
+  for (; e; b = b * b % berlekampMasseyMod, e /= 2)
+    if (e & 1)
+      ans = ans * b % berlekampMasseyMod;
+  return ans;
+}
 
 vector<long long> berlekampMassey(vector<long long> s) {
   int n = static_cast<int>((s).size()), L = 0, m = 0;
@@ -24,15 +31,15 @@ vector<long long> berlekampMassey(vector<long long> s) {
   long long b = 1;
   for (int i = 0; i < (n); ++i) {
     ++m;
-    long long d = s[i] % mod;
+    long long d = s[i] % berlekampMasseyMod;
     for (int j = 1; j < (L + 1); ++j)
-      d = (d + C[j] * s[i - j]) % mod;
+      d = (d + C[j] * s[i - j]) % berlekampMasseyMod;
     if (!d)
       continue;
     T = C;
-    long long coef = d * modpow(b, mod - 2) % mod;
+    long long coef = d * berlekampMasseyPow(b, berlekampMasseyMod - 2) % berlekampMasseyMod;
     for (int j = m; j < (n); ++j)
-      C[j] = (C[j] - coef * B[j - m]) % mod;
+      C[j] = (C[j] - coef * B[j - m]) % berlekampMasseyMod;
     if (2 * L > i)
       continue;
     L = i + 1 - L;
@@ -44,6 +51,6 @@ vector<long long> berlekampMassey(vector<long long> s) {
   C.resize(L + 1);
   C.erase(C.begin());
   for (long long &x : C)
-    x = (mod - x) % mod;
+    x = (berlekampMasseyMod - x) % berlekampMasseyMod;
   return C;
 }

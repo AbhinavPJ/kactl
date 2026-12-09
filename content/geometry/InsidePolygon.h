@@ -8,24 +8,46 @@
  * products in intermediate steps so watch out for overflow.
  * Time: O(n)
  * Usage:
- * vector<P> v = {P{4,4}, P{1,2}, P{2,1}};
- * bool in = inPolygon(v, P{3, 3}, false);
+ * vector<PointLL> v = {{4,4}, {1,2}, {2,1}};
+ * bool in = inPolygon(v, {3, 3}, false);
  * Status: stress-tested and tested on kattis:pointinpolygon
  */
 #pragma once
 
-#include "Point.h"
-#include "OnSegment.h"
-#include "SegmentDistance.h"
+using PointLL = pair<long long, long long>;
+using PointD = pair<double, double>;
+inline PointLL subLL(PointLL a, PointLL b) { return {a.first - b.first, a.second - b.second}; }
+inline long long dot(PointLL a, PointLL b) { return a.first * b.first + a.second * b.second; }
+inline long long cross(PointLL a, PointLL b) { return a.first * b.second - a.second * b.first; }
+inline long long cross(PointLL a, PointLL b, PointLL c) { return cross(subLL(b, a), subLL(c, a)); }
+inline bool onSegment(PointLL s, PointLL e, PointLL p) {
+  return cross(p, s, e) == 0 && dot(subLL(s, p), subLL(e, p)) <= 0;
+}
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline double dot(PointD a, PointD b) { return a.first * b.first + a.second * b.second; }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline double cross(PointD a, PointD b, PointD c) { return cross(subD(b, a), subD(c, a)); }
+inline bool onSegment(PointD s, PointD e, PointD p) {
+  return cross(p, s, e) == 0 && dot(subD(s, p), subD(e, p)) <= 0;
+}
 
-template <class P> bool inPolygon(vector<P> &p, P a, bool strict = true) {
+inline bool inPolygon(vector<PointLL> &p, PointLL a, bool strict = true) {
   int cnt = 0, n = static_cast<int>((p).size());
   for (int i = 0; i < (n); ++i) {
-    P q = p[(i + 1) % n];
+    PointLL q = p[(i + 1) % n];
     if (onSegment(p[i], q, a))
       return !strict;
-    // or: if (segDist(p[i], q, a) <= eps) return !strict;
-    cnt ^= ((a.y < p[i].y) - (a.y < q.y)) * a.cross(p[i], q) > 0;
+    cnt ^= ((a.second < p[i].second) - (a.second < q.second)) * cross(a, p[i], q) > 0;
+  }
+  return cnt;
+}
+inline bool inPolygon(vector<PointD> &p, PointD a, bool strict = true) {
+  int cnt = 0, n = static_cast<int>((p).size());
+  for (int i = 0; i < n; ++i) {
+    PointD q = p[(i + 1) % n];
+    if (onSegment(p[i], q, a))
+      return !strict;
+    cnt ^= ((a.second < p[i].second) - (a.second < q.second)) * cross(a, p[i], q) > 0;
   }
   return cnt;
 }

@@ -18,9 +18,12 @@ Points on the edge of the hull between two other points are not considered part 
 */
 #pragma once
 
-#include "Point.h"
+using P = pair<long long, long long>;
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline long long cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline long long cross(P a, P b, P c) { return cross(subLL(b, a), subLL(c, a)); }
 
-template <class P> vector<P> convexHull(vector<P> pts) {
+vector<P> convexHull(vector<P> pts) {
   if (static_cast<int>((pts).size()) <= 1)
     return pts;
   sort(begin(pts), end(pts));
@@ -28,7 +31,7 @@ template <class P> vector<P> convexHull(vector<P> pts) {
   int s = 0, t = 0;
   for (int it = 2; it--; s = --t, reverse(begin(pts), end(pts)))
     for (P p : pts) {
-      while (t >= s + 2 && h[t - 2].cross(h[t - 1], p) <= 0)
+      while (t >= s + 2 && cross(h[t - 2], h[t - 1], p) <= 0)
         t--;
       h[t++] = p;
     }

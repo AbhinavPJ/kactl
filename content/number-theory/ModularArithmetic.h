@@ -8,7 +8,12 @@
  */
 #pragma once
 
-#include "euclid.h"
+inline long long euclid(long long a, long long b, long long &x, long long &y) {
+  if (!b)
+    return x = 1, y = 0, a;
+  long long d = euclid(b, a % b, y, x);
+  return y -= a / b * x, d;
+}
 
 const long long mod = 17; // change to something else
 struct Mod {

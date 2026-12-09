@@ -7,8 +7,8 @@
 \begin{minipage}{75mm}
 If a unique intersection point of the lines going through s1,e1 and s2,e2 exists \{1, point\} is returned.
 If no intersection point exists \{0, (0,0)\} is returned and if infinitely many exists \{-1, (0,0)\} is returned.
-The wrong position will be returned if P is Point<long long> and the intersection point does not have integer coordinates.
-Products of three coordinates are used in intermediate steps so watch out for overflow if using int or long long.
+Input points and returned intersections use pair<double, double>.
+Floating-point precision limits the accuracy of the returned intersection.
 \end{minipage}
 \begin{minipage}{15mm}
 \includegraphics[width=\textwidth]{content/geometry/lineIntersection}
@@ -21,12 +21,18 @@ Products of three coordinates are used in intermediate steps so watch out for ov
  */
 #pragma once
 
-#include "Point.h"
+using PointD = pair<double, double>;
+inline PointD addD(PointD a, PointD b) { return {a.first + b.first, a.second + b.second}; }
+inline PointD subD(PointD a, PointD b) { return {a.first - b.first, a.second - b.second}; }
+inline PointD scaleD(PointD a, double k) { return {a.first * k, a.second * k}; }
+inline PointD divD(PointD a, double k) { return {a.first / k, a.second / k}; }
+inline double cross(PointD a, PointD b) { return a.first * b.second - a.second * b.first; }
+inline double cross(PointD a, PointD b, PointD c) { return cross(subD(b, a), subD(c, a)); }
 
-template <class P> pair<int, P> lineInter(P s1, P e1, P s2, P e2) {
-  auto d = (e1 - s1).cross(e2 - s2);
+pair<int, PointD> lineInter(PointD s1, PointD e1, PointD s2, PointD e2) {
+  auto d = cross(subD(e1, s1), subD(e2, s2));
   if (d == 0) // if parallel
-    return {-(s1.cross(e1, s2) == 0), P(0, 0)};
-  auto p = s2.cross(e1, e2), q = s2.cross(e2, s1);
-  return {1, (s1 * p + e1 * q) / d};
+    return {-(cross(s1, e1, s2) == 0), {0, 0}};
+  auto p = cross(s2, e1, e2), q = cross(s2, e2, s1);
+  return {1, divD(addD(scaleD(s1, p), scaleD(e1, q)), d)};
 }

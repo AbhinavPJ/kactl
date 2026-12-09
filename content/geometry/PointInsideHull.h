@@ -3,7 +3,7 @@
  * Date: 2019-05-17
  * License: CC0
  * Source: https://github.com/ngthanhtrung23/ACM_Notebook_new
- * Description: Determine whether a point t lies inside a convex hull (CCW
+ * Description: Determine whether a PointLL t lies inside a convex hull (CCW
  * order, with no collinear points). Returns true if point lies within
  * the hull. If strict is true, points on the boundary aren't included.
  * Usage:
@@ -12,11 +12,14 @@
  */
 #pragma once
 
-#include "Point.h"
-#include "sideOf.h"
-#include "OnSegment.h"
-
-typedef Point<long long> P;
+using P = pair<long long, long long>;
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline long long dot(P a, P b) { return a.first * b.first + a.second * b.second; }
+inline long long cross(P a, P b) { return a.first * b.second - a.second * b.first; }
+inline long long cross(P a, P b, P c) { return cross(subLL(b, a), subLL(c, a)); }
+inline int sgn(long long x) { return (x > 0) - (x < 0); }
+inline bool onSegment(P s, P e, P p) { return cross(p, s, e) == 0 && dot(subLL(s, p), subLL(e, p)) <= 0; }
+inline int sideOf(P s, P e, P p) { return sgn(cross(s, e, p)); }
 
 bool inHull(const vector<P> &l, P p, bool strict = true) {
   int a = 1, b = static_cast<int>((l).size()) - 1, r = !strict;
@@ -30,5 +33,5 @@ bool inHull(const vector<P> &l, P p, bool strict = true) {
     int c = (a + b) / 2;
     (sideOf(l[0], l[c], p) > 0 ? b : a) = c;
   }
-  return sgn(l[a].cross(l[b], p)) < r;
+  return sgn(cross(l[a], l[b], p)) < r;
 }

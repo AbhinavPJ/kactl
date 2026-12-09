@@ -9,22 +9,24 @@
  */
 #pragma once
 
-#include "Point.h"
+using P = pair<long long, long long>;
+inline P addLL(P a, P b) { return {a.first + b.first, a.second + b.second}; }
+inline long long norm(P a) { return a.first * a.first + a.second * a.second; }
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
 
-typedef Point<long long> P;
 pair<P, P> closest(vector<P> v) {
   assert(static_cast<int>((v).size()) > 1);
   set<P> S;
-  sort(begin(v), end(v), [](P a, P b) { return a.y < b.y; });
+  sort(begin(v), end(v), [](P a, P b) { return a.second < b.second; });
   pair<long long, pair<P, P>> ret{LLONG_MAX, {P(), P()}};
   int j = 0;
   for (P p : v) {
     P d{1 + (long long)sqrt(ret.first), 0};
-    while (v[j].y <= p.y - d.x)
+    while (v[j].second <= p.second - d.first)
       S.erase(v[j++]);
-    auto lo = S.lower_bound(p - d), hi = S.upper_bound(p + d);
+    auto lo = S.lower_bound(subLL(p, d)), hi = S.upper_bound(addLL(p, d));
     for (; lo != hi; ++lo)
-      ret = min(ret, {(*lo - p).dist2(), {*lo, p}});
+      ret = min(ret, {norm(subLL(*lo, p)), {*lo, p}});
     S.insert(p);
   }
   return ret.second;

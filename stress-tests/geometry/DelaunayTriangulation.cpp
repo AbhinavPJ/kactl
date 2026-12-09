@@ -1,11 +1,26 @@
 #include "../utilities/template.h"
 
+namespace delaunaySnippet {
 #include "../../content/geometry/DelaunayTriangulation.h"
+}
+namespace convexHullSnippet {
 #include "../../content/geometry/ConvexHull.h"
+}
+namespace polygonAreaSnippet {
 #include "../../content/geometry/PolygonArea.h"
+}
+#define P P2
+namespace circumcircleSnippet {
 #include "../../content/geometry/circumcircle.h"
+}
+#undef P
 
-typedef Point<double> P;
+using P = pair<long long, long long>;
+using P2 = pair<double, double>;
+long long dist2(P a, P b) {
+  long long dx = a.first - b.first, dy = a.second - b.second;
+  return dx * dx + dy * dy;
+}
 int main() {
 #if defined(__GLIBC__)
   feenableexcept(29);
@@ -19,18 +34,18 @@ int main() {
       }
 
       auto coc = [&](int i, int j, int k, int l) {
-        double a = (ps[i] - ps[j]).dist();
-        double b = (ps[j] - ps[k]).dist();
-        double c = (ps[k] - ps[l]).dist();
-        double d = (ps[l] - ps[i]).dist();
-        double e = (ps[i] - ps[k]).dist();
-        double f = (ps[j] - ps[l]).dist();
+        double a = sqrt(dist2(ps[i], ps[j]));
+        double b = sqrt(dist2(ps[j], ps[k]));
+        double c = sqrt(dist2(ps[k], ps[l]));
+        double d = sqrt(dist2(ps[l], ps[i]));
+        double e = sqrt(dist2(ps[i], ps[k]));
+        double f = sqrt(dist2(ps[j], ps[l]));
         double q = a * c + b * d - e * f;
         return abs(q) < 1e-4;
       };
 
       rep(i, 0, N) rep(j, 0, i) rep(k, 0, j) {
-        if (ps[i].cross(ps[j], ps[k]) == 0) {
+        if (delaunaySnippet::cross(ps[i], ps[j], ps[k]) == 0) {
           goto fail;
         }
       }
@@ -43,11 +58,11 @@ int main() {
       auto fail = [&]() {
         cout << "Points:" << endl;
         for (auto &p : ps) {
-          cout << p.x << ' ' << p.y << endl;
+          cout << p.first << ' ' << p.second << endl;
         }
 
         cout << "Triangles:" << endl;
-        delaunay(ps, [&](int i, int j, int k) {
+        delaunaySnippet::delaunay(ps, [&](int i, int j, int k) {
           cout << i << ' ' << j << ' ' << k << endl;
         });
 
@@ -56,24 +71,29 @@ int main() {
 
       double sumar = 0;
       vi used(N);
-      delaunay(ps, [&](int i, int j, int k) {
+      delaunaySnippet::delaunay(ps, [&](int i, int j, int k) {
         used[i] = used[j] = used[k] = 1;
-        double ar = ps[i].cross(ps[j], ps[k]);
+        double ar = delaunaySnippet::cross(ps[i], ps[j], ps[k]);
         if (ar < -1e-4)
           fail();
         sumar += ar;
-        P c = ccCenter(ps[i], ps[j], ps[k]);
-        double ra = ccRadius(ps[i], ps[j], ps[k]);
+        P2 c = circumcircleSnippet::ccCenter(P2{(double)ps[i].first, (double)ps[i].second},
+                        P2{(double)ps[j].first, (double)ps[j].second},
+                        P2{(double)ps[k].first, (double)ps[k].second});
+        double ra = circumcircleSnippet::ccRadius(P2{(double)ps[i].first, (double)ps[i].second},
+                             P2{(double)ps[j].first, (double)ps[j].second},
+                             P2{(double)ps[k].first, (double)ps[k].second});
         rep(l, 0, N) {
-          if ((ps[l] - c).dist() < ra - 1e-5)
+          if (sqrt(circumcircleSnippet::norm(
+                  circumcircleSnippet::subD(P2{(double)ps[l].first, (double)ps[l].second}, c))) < ra - 1e-5)
             fail();
         }
       });
       if (N >= 3)
         rep(i, 0, N) if (!used[i]) fail();
 
-      vector<P> hull = convexHull(ps);
-      double ar2 = polygonArea2(hull);
+      vector<P> hull = convexHullSnippet::convexHull(ps);
+      double ar2 = polygonAreaSnippet::polygonArea2(hull);
       if (abs(sumar - ar2) > 1e-4)
         fail();
 

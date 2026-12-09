@@ -16,17 +16,22 @@
  */
 #pragma once
 
-#include "../number-theory/ModPow.h"
-
 const long long mod = (119 << 23) + 1, root = 62; // = 998244353
 // For p < 2^30 there is also e.g. 5 << 25, 7 << 26, 479 << 21
 // and 483 << 21 (same root). The last two are > 10^9.
+long long nttPow(long long b, long long e) {
+  long long ans = 1;
+  for (; e; b = b * b % mod, e /= 2)
+    if (e & 1)
+      ans = ans * b % mod;
+  return ans;
+}
 void ntt(vector<long long> &a) {
   int n = static_cast<int>((a).size()), L = 31 - __builtin_clz(n);
   static vector<long long> rt(2, 1);
   for (static int k = 2, s = 2; k < n; k *= 2, s++) {
     rt.resize(n);
-    long long z[] = {1, modpow(root, mod >> s)};
+    long long z[] = {1, nttPow(root, mod >> s)};
     for (int i = k; i < (2 * k); ++i)
       rt[i] = rt[i / 2] * z[i & 1] % mod;
   }
@@ -49,7 +54,7 @@ vector<long long> conv(const vector<long long> &a, const vector<long long> &b) {
     return {};
   int s = static_cast<int>((a).size()) + static_cast<int>((b).size()) - 1,
       B = 32 - __builtin_clz(s), n = 1 << B;
-  int inv = modpow(n, mod - 2);
+  int inv = nttPow(n, mod - 2);
   vector<long long> L(a), R(b), out(n);
   L.resize(n), R.resize(n);
   ntt(L), ntt(R);

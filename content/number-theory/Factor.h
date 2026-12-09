@@ -48,16 +48,45 @@
  */
 #pragma once
 
-#include "ModMulLL.h"
-#include "MillerRabin.h"
+unsigned long long factorModmul(unsigned long long a, unsigned long long b,
+                                unsigned long long M) {
+#if defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ < 64
+  return static_cast<unsigned long long>(static_cast<__uint128_t>(a) * b % M);
+#else
+  long long ret = a * b - M * static_cast<unsigned long long>(1.L / M * a * b);
+  return ret + M * (ret < 0) - M * (ret >= (long long)M);
+#endif
+}
+unsigned long long factorModpow(unsigned long long b, unsigned long long e,
+                                unsigned long long mod) {
+  unsigned long long ans = 1;
+  for (; e; b = factorModmul(b, b, mod), e /= 2)
+    if (e & 1)
+      ans = factorModmul(ans, b, mod);
+  return ans;
+}
+bool factorIsPrime(unsigned long long n) {
+  if (n < 2 || n % 6 % 4 != 1)
+    return (n | 1) == 3;
+  unsigned long long A[] = {2, 325, 9375, 28178, 450775, 9780504, 1795265022},
+                     s = __builtin_ctzll(n - 1), d = n >> s;
+  for (unsigned long long a : A) {
+    unsigned long long p = factorModpow(a % n, d, n), i = s;
+    while (p != 1 && p != n - 1 && a % n && i--)
+      p = factorModmul(p, p, n);
+    if (p != n - 1 && i != s)
+      return 0;
+  }
+  return 1;
+}
 
 unsigned long long pollard(unsigned long long n) {
   unsigned long long x = 0, y = 0, t = 30, prd = 2, i = 1, q;
-  auto f = [&](unsigned long long x) { return modmul(x, x, n) + i; };
+  auto f = [&](unsigned long long x) { return factorModmul(x, x, n) + i; };
   while (t++ % 40 || __gcd(prd, n) == 1) {
     if (x == y)
       x = ++i, y = f(x);
-    if ((q = modmul(prd, max(x, y) - min(x, y), n)))
+    if ((q = factorModmul(prd, max(x, y) - min(x, y), n)))
       prd = q;
     x = f(x), y = f(f(y));
   }
@@ -66,7 +95,7 @@ unsigned long long pollard(unsigned long long n) {
 vector<unsigned long long> factor(unsigned long long n) {
   if (n == 1)
     return {};
-  if (isPrime(n))
+  if (factorIsPrime(n))
     return {n};
   unsigned long long x = pollard(n);
   auto l = factor(x), r = factor(n / x);

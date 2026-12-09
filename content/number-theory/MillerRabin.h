@@ -10,7 +10,23 @@
  */
 #pragma once
 
-#include "ModMulLL.h"
+inline unsigned long long modmul(unsigned long long a, unsigned long long b,
+                          unsigned long long M) {
+#if defined(__LDBL_MANT_DIG__) && __LDBL_MANT_DIG__ < 64
+  return static_cast<unsigned long long>(static_cast<__uint128_t>(a) * b % M);
+#else
+  long long ret = a * b - M * static_cast<unsigned long long>(1.L / M * a * b);
+  return ret + M * (ret < 0) - M * (ret >= (long long)M);
+#endif
+}
+inline unsigned long long modpow(unsigned long long b, unsigned long long e,
+                          unsigned long long mod) {
+  unsigned long long ans = 1;
+  for (; e; b = modmul(b, b, mod), e /= 2)
+    if (e & 1)
+      ans = modmul(ans, b, mod);
+  return ans;
+}
 
 bool isPrime(unsigned long long n) {
   if (n < 2 || n % 6 % 4 != 1)

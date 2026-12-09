@@ -11,12 +11,26 @@
  */
 #pragma once
 
-#include "../data-structures/RMQ.h"
+struct LcaRMQ {
+  vector<vector<int>> jmp;
+  LcaRMQ(const vector<int> &v) : jmp(1, v) {
+    for (int pw = 1, k = 1; pw * 2 <= static_cast<int>(v.size()); pw *= 2, ++k) {
+      jmp.emplace_back(static_cast<int>(v.size()) - pw * 2 + 1);
+      for (int j = 0; j < static_cast<int>(jmp[k].size()); ++j)
+        jmp[k][j] = min(jmp[k - 1][j], jmp[k - 1][j + pw]);
+    }
+  }
+  int query(int a, int b) {
+    assert(a < b);
+    int dep = 31 - __builtin_clz(b - a);
+    return min(jmp[dep][a], jmp[dep][b - (1 << dep)]);
+  }
+};
 
 struct LCA {
   int T = 0;
   vector<int> time, path, ret;
-  RMQ<int> rmq;
+  LcaRMQ rmq;
 
   LCA(vector<vector<int>> &C)
       : time(static_cast<int>((C).size())), rmq((dfs(C, 0, -1), ret)) {}

@@ -1,8 +1,10 @@
 #include "../utilities/template.h"
 
+namespace convexHullSnippet {
 #include "../../content/geometry/ConvexHull.h"
+}
 
-using TestPoint = Point<long long>;
+using TestPoint = pair<long long, long long>;
 
 namespace old {
 pair<vi, vi> ulHull(const vector<TestPoint> &S) {
@@ -11,7 +13,7 @@ pair<vi, vi> ulHull(const vector<TestPoint> &S) {
   sort(all(Q), [&S](int a, int b) { return S[a] < S[b]; });
   for (auto &it : Q) {
 #define ADDP(C, cmp)                                                                   \
-  while (sz(C) > 1 && S[C[sz(C) - 2]].cross(S[it], S[C.back()]) cmp 0)                 \
+      while (sz(C) > 1 && convexHullSnippet::cross(S[C[sz(C) - 2]], S[it], S[C.back()]) cmp 0) \
     C.pop_back();                                                                      \
   C.push_back(it);
     ADDP(U, <=);
@@ -38,7 +40,7 @@ int main() {
     const int GRID = 1e3;
     vector<TestPoint> pts(SZ);
     rep(i, 0, SZ) pts[i] = TestPoint(rand() % GRID, rand() % GRID);
-    auto res = convexHull(pts);
+    auto res = convexHullSnippet::convexHull(pts);
     auto res2 = old::convexHull(pts);
     assert(sz(res) == sz(res2));
     rep(i, 0, sz(res2)) {

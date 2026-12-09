@@ -7,17 +7,17 @@
  */
 #pragma once
 
-#include "Point.h"
-
 typedef long long T;
-typedef Point<T> P;
+using P = pair<long long, long long>;
+inline P subLL(P a, P b) { return {a.first - b.first, a.second - b.second}; }
+inline T norm(P a) { return a.first * a.first + a.second * a.second; }
 const T INF = numeric_limits<T>::max();
 
 bool on_x(P a, P b) {
-  return a.x < b.x;
+  return a.first < b.first;
 }
 bool on_y(P a, P b) {
-  return a.y < b.y;
+  return a.second < b.second;
 }
 
 struct Node {
@@ -26,17 +26,17 @@ struct Node {
   Node *first = 0, *second = 0;
 
   T distance(P p) { // min squared distance to a point
-    T x = (p.x < x0 ? x0 : p.x > x1 ? x1 : p.x);
-    T y = (p.y < y0 ? y0 : p.y > y1 ? y1 : p.y);
-    return (P(x, y) - p).dist2();
+    T x = (p.first < x0 ? x0 : p.first > x1 ? x1 : p.first);
+    T y = (p.second < y0 ? y0 : p.second > y1 ? y1 : p.second);
+    return norm(subLL(P{x, y}, p));
   }
 
   Node(vector<P> &&vp) : pt(vp[0]) {
     for (P p : vp) {
-      x0 = min(x0, p.x);
-      x1 = max(x1, p.x);
-      y0 = min(y0, p.y);
-      y1 = max(y1, p.y);
+      x0 = min(x0, p.first);
+      x1 = max(x1, p.first);
+      y0 = min(y0, p.second);
+      y1 = max(y1, p.second);
     }
     if (vp.size() > 1) {
       // split on x if width >= height (not ideal...)
@@ -58,7 +58,7 @@ struct KDTree {
     if (!node->first) {
       // uncomment if we should not find the point itself:
       // if (p == node->pt) return {INF, P()};
-      return make_pair((p - node->pt).dist2(), node->pt);
+      return make_pair(norm(subLL(p, node->pt)), node->pt);
     }
 
     Node *f = node->first, *s = node->second;
@@ -68,13 +68,16 @@ struct KDTree {
 
     // search closest side first, other side if needed
     auto best = search(f, p);
-    if (bsec < best.first)
-      best = min(best, search(s, p));
+    if (bsec < best.first) {
+      auto candidate = search(s, p);
+      if (candidate.first < best.first)
+        best = candidate;
+    }
     return best;
   }
 
   // find nearest point to a point, and its squared distance
-  // (requires an arbitrary operator< for Point)
+  // Ties can return any nearest point.
   pair<T, P> nearest(P p) {
     return search(root, p);
   }

@@ -18,19 +18,19 @@ int main() {
 		pair<P, P> out;
 		bool ret = circleInter(a, b, ra, rb, &out);
 		if (ret) {
-			assert(abs((out.first - a).dist() - ra) < 1e-9);
-			assert(abs((out.second - a).dist() - ra) < 1e-9);
-			assert(abs((out.first - b).dist() - rb) < 1e-9);
-			assert(abs((out.second - b).dist() - rb) < 1e-9);
+			assert(abs(sqrt(norm(subD(out.first, a))) - ra) < 1e-9);
+			assert(abs(sqrt(norm(subD(out.second, a))) - ra) < 1e-9);
+			assert(abs(sqrt(norm(subD(out.first, b))) - rb) < 1e-9);
+			assert(abs(sqrt(norm(subD(out.second, b))) - rb) < 1e-9);
 		}
 
 		// Hill-climb the answer
 		auto func = [&](P x) {
-			double d1 = (x - a).dist() - ra;
-			double d2 = (x - b).dist() - rb;
+			double d1 = sqrt(norm(subD(x, a))) - ra;
+			double d2 = sqrt(norm(subD(x, b))) - rb;
 			return d1*d1 + d2*d2;
 		};
-		P start = (a + b) / 2 + (a - b).perp();
+		P start = addD(scaleD(addD(a, b), .5), perpD(subD(a, b)));
 		pair<double, P> cur(func(start), start);
 		for (double jmp = 100; jmp > 1e-20; jmp /= 2) {
 			int iters = 0;
@@ -38,18 +38,19 @@ int main() {
 				if (++iters == 100) goto skip;
 				rep(dx,-1,2) rep(dy,-1,2) {
 					P p = cur.second;
-					p.x += dx*jmp;
-					p.y += dy*jmp;
+					p.first += dx*jmp;
+					p.second += dy*jmp;
 					pair<double, P> np{func(p), p};
 					if (np < cur) cur = np, imp = 1;
 				}
 			}
 		}
 
-		if (abs((cur.second - a).dist() - ra) < 1e-9 &&
-		    abs((cur.second - b).dist() - rb) < 1e-9) {
+		if (abs(sqrt(norm(subD(cur.second, a))) - ra) < 1e-9 &&
+		    abs(sqrt(norm(subD(cur.second, b))) - rb) < 1e-9) {
 			assert(ret);
-			assert((out.first - cur.second).dist() < 1e-6 || (out.second - cur.second).dist() < 1e-6);
+			assert(sqrt(norm(subD(out.first, cur.second))) < 1e-6 ||
+			       sqrt(norm(subD(out.second, cur.second))) < 1e-6);
 		} else {
 			assert(!ret);
 		}
