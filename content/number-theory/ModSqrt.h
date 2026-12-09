@@ -17,26 +17,26 @@ long long sqrt(long long a, long long p) {
     a += p;
   if (a == 0)
     return 0;
-  assert(modpow(a, (p - 1) / 2, p) == 1); // else no solution
+  assert(powmod(a, (p - 1) / 2, p) == 1); // else no solution
   if (p % 4 == 3)
-    return modpow(a, (p + 1) / 4, p);
+    return powmod(a, (p + 1) / 4, p);
   // a^(n+3)/8 or 2^(n+3)/8 * 2^(n-1)/4 works if p % 8 == 5
   long long s = p - 1, n = 2;
   int r = 0, m;
   while (s % 2 == 0)
     ++r, s /= 2;
   /// find a non-square mod p
-  while (modpow(n, (p - 1) / 2, p) != p - 1)
+  while (powmod(n, (p - 1) / 2, p) != p - 1)
     ++n;
-  long long x = modpow(a, (s + 1) / 2, p);
-  long long b = modpow(a, s, p), g = modpow(n, s, p);
+  long long x = powmod(a, (s + 1) / 2, p);
+  long long b = powmod(a, s, p), g = powmod(n, s, p);
   for (;; r = m) {
     long long t = b;
     for (m = 0; m < r && t != 1; ++m)
       t = t * t % p;
     if (m == 0)
       return x;
-    long long gs = modpow(g, 1LL << (r - m - 1), p);
+    long long gs = powmod(g, 1LL << (r - m - 1), p);
     g = gs * gs % p;
     x = x * gs % p;
     b = b * g % p;

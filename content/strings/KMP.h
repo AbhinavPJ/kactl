@@ -1,31 +1,31 @@
 /**
- * Author: Johan Sannemo
- * Date: 2016-12-15
+ * Author: Works on My Machine - IIT Delhi
  * License: CC0
- * Description: pi[x] computes the length of the longest prefix of s that ends at x,
- * other than s[0...x] itself (abacaba -> 0010123).
- * Can be used to find all occurrences of a string.
- * Time: O(n)
- * Status: Tested on kattis:stringmatching
+ * Description: pi[i] = length of the longest proper prefix of s that ends at i (abacaba $\to$ 0010123). compute\_automaton builds aut[i][c] = new match length after reading letter c in state i (lowercase letters).
+ * Time: O(n), automaton O(26n)
  */
 #pragma once
 
-vector<int> pi(const string &s) {
-  vector<int> p(static_cast<int>((s).size()));
-  for (int i = 1; i < (static_cast<int>((s).size())); ++i) {
-    int g = p[i - 1];
-    while (g && s[i] != s[g])
-      g = p[g - 1];
-    p[i] = g + (s[i] == s[g]);
-  }
-  return p;
+vector<int> prefix_function(string s) {
+    int n = (int)s.length();
+    vector<int> pi(n);
+    for (int i = 1; i < n; i++) {
+        int j = pi[i-1];
+        while (j > 0 && s[i] != s[j]) j = pi[j-1];
+        if (s[i] == s[j]) j++;
+        pi[i] = j;
+    }
+    return pi;
 }
 
-vector<int> match(const string &s, const string &pat) {
-  vector<int> p = pi(pat + '\0' + s), res;
-  for (int i = static_cast<int>((p).size()) - static_cast<int>((s).size());
-       i < (static_cast<int>((p).size())); ++i)
-    if (p[i] == static_cast<int>((pat).size()))
-      res.push_back(i - 2 * static_cast<int>((pat).size()));
-  return res;
+void compute_automaton(string s, vector<vector<int>>& aut){
+    int n = s.size();
+    vector<int> pi = prefix_function(s);
+    aut.assign(n, vector<int>(26));  // 
+    for (int i = 0; i < n; i++) {
+        for (int c = 0; c < 26; c++) {
+            if (i > 0 && 'a' + c != s[i]) aut[i][c] = aut[pi[i-1]][c];
+            else aut[i][c] = i + ('a' + c == s[i]);
+        }
+    }
 }

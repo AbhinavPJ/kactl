@@ -1,28 +1,20 @@
 /**
- * Author: Simon Lindholm
- * Date: 2016-03-22
+ * Author: Works on My Machine - IIT Delhi
  * License: CC0
- * Source: hacKIT, NWERC 2015
- * Description: A set (not multiset!) with support for finding the n'th
- * element, and finding the index of an element.
- * To get a map, change \texttt{null\_type}.
+ * Description: Ordered set / multiset with order statistics. \texttt{find\_by\_order(k)} gives the k-th element (0-indexed), \texttt{order\_of\_key(x)} the number of elements $<$ x.
  * Time: O(\log N)
  */
 #pragma once
 
-#include <bits/extc++.h> /** keep-include */
-template <class T>
-using Tree =
-    __gnu_pbds::tree<T, __gnu_pbds::null_type, less<T>, __gnu_pbds::rb_tree_tag,
-                     __gnu_pbds::tree_order_statistics_node_update>;
+#include <ext/pb_ds/assoc_container.hpp> /** keep-include */
+#include <ext/pb_ds/tree_policy.hpp> /** keep-include */
+using namespace __gnu_pbds;
 
-void example() {
-  Tree<int> t, t2;
-  t.insert(8);
-  auto it = t.insert(10).first;
-  assert(it == t.lower_bound(9));
-  assert(t.order_of_key(10) == 1);
-  assert(t.order_of_key(11) == 2);
-  assert(*t.find_by_order(0) == 8);
-  t.join(t2); // assuming T < T2 or T > T2, merge t2 into t
-}
+typedef tree<ll,null_type,less<ll>,rb_tree_tag,tree_order_statistics_node_update> ll_indexed_set;
+typedef tree<ll,null_type,less_equal<ll>,rb_tree_tag,tree_order_statistics_node_update> ll_indexed_multiset;
+typedef tree<int,null_type,less<int>,rb_tree_tag,tree_order_statistics_node_update> indexed_set;
+typedef tree<int,null_type,less_equal<int>,rb_tree_tag,tree_order_statistics_node_update> indexed_multiset; 
+// to erase do s.erase(s.find_by_order(s.order_of_key(key)))
+// by using less_equal the functionality of lower_bound and upper_bound is reversed
+// std::priority_queue<int, std::vector<int>, std::greater<int>> min_pq;
+// __builtin_popcountll(x) return no. of set bits in x

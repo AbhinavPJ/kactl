@@ -15,13 +15,8 @@ def column_layout(source):
     def rendered_lines(width):
         return sum(max(1, (len(line) + width - 1) // width) for line in source.splitlines())
 
-    if rendered_lines(46) <= 66:
-        return True, ""
-    if rendered_lines(52) <= 83:
-        return True, r", basicstyle=\scriptsize\ttfamily"
-    if rendered_lines(64) <= 100:
-        return True, r", basicstyle=\tiny\ttfamily"
-    return False, ""
+    # Never shrink long listings: every snippet must stay at the 12 pt set in kactl.tex.
+    return rendered_lines(46) <= 66, ""
 
 
 def escape(input):

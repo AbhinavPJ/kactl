@@ -1,46 +1,43 @@
 /**
- * Author: chilli
- * Date: 2019-04-25
+ * Author: Works on My Machine - IIT Delhi
  * License: CC0
- * Source: http://neerc.ifmo.ru/trains/toulouse/2017/fft2.pdf
- * Description: Higher precision FFT, can be used for convolutions modulo arbitrary integers
- * as long as $N\log_2N\cdot \text{mod} < 8.6 \cdot 10^{14}$ (in practice $10^{16}$ or higher).
- * Inputs must be in $[0, \text{mod})$.
- * Time: O(N \log N), where $N = |A|+|B|$ (twice as slow as NTT or FFT)
- * Status: stress-tested
- * Details: An in-depth examination of precision for both FFT and FFTMod can be found
- * here (https://github.com/simonlindholm/fft-precision/blob/master/fft-precision.md)
+ * Description: Convolution modulo an arbitrary mod (split into $\sqrt{mod}$-sized halves). Returns exactly |a|+|b|-1 values in $[0, mod)$.
+ * Time: O(N \log N)
  */
 #pragma once
 
 #include "FastFourierTransform.h"
 
-template <int M>
-vector<long long> convMod(const vector<long long> &a, const vector<long long> &b) {
-  if (a.empty() || b.empty())
-    return {};
-  vector<long long> res(static_cast<int>((a).size()) + static_cast<int>((b).size()) -
-                        1);
-  int B = 32 - __builtin_clz(static_cast<int>((res).size())), n = 1 << B,
-      cut = int(sqrt(M));
-  vector<C> L(n), R(n), outs(n), outl(n);
-  for (int i = 0; i < (static_cast<int>((a).size())); ++i)
-    L[i] = C((int)a[i] / cut, (int)a[i] % cut);
-  for (int i = 0; i < (static_cast<int>((b).size())); ++i)
-    R[i] = C((int)b[i] / cut, (int)b[i] % cut);
-  fft(L), fft(R);
-  for (int i = 0; i < (n); ++i) {
-    int j = -i & (n - 1);
-    outl[j] = (L[i] + conj(L[j])) * R[i] / (2.0 * n);
-    outs[j] = (L[i] - conj(L[j])) * R[i] / (2.0 * n) / 1i;
-  }
-  fft(outl), fft(outs);
-  for (int i = 0; i < (static_cast<int>((res).size())); ++i) {
-    long long av = static_cast<long long>(real(outl[i]) + .5),
-              cv = static_cast<long long>(imag(outs[i]) + .5);
-    long long bv = static_cast<long long>(imag(outl[i]) + .5) +
-                   static_cast<long long>(real(outs[i]) + .5);
-    res[i] = ((av % M * cut + bv) % M * cut + cv) % M;
-  }
-  return res;
+vector<int> convolution_mod(const vector<int>& a, const vector<int>& b, int mod) {
+    int n = 1; int sz = a.size() + b.size() - 1;
+    while (n < sz) n <<= 1;
+    const int S = max(1, (int)ceil(log2((double)mod) / 2)), M = (1 << S) - 1;
+    vector<cd> fa(n), fb(n), r0(n), r1(n);
+    for (int i = 0; i < (int)a.size(); i++) {
+        int x = (a[i] % mod + mod) % mod;
+        fa[i] = cd(x & M, x >> S);
+    }
+    for (int i = 0; i < (int)b.size(); i++) {
+        int x = (b[i] % mod + mod) % mod;
+        fb[i] = cd(x & M, x >> S);
+    }
+    fft(fa, false); fft(fb, false);
+    for (int i = 0; i < n; i++) {
+        int j = (n - i) & (n - 1);
+        cd a1 = (fa[i] + conj(fa[j])) * cd(0.5, 0);
+        cd a2 = (fa[i] - conj(fa[j])) * cd(0, -0.5);
+        cd b1 = (fb[i] + conj(fb[j])) * cd(0.5, 0);
+        cd b2 = (fb[i] - conj(fb[j])) * cd(0, -0.5);
+        r0[i] = a1 * b1 + a1 * b2 * cd(0, 1);
+        r1[i] = a2 * b1 + a2 * b2 * cd(0, 1);
+    }
+    fft(r0, true); fft(r1, true);
+    vector<int> res(sz);
+    ll b1 = (1LL << S) % mod, b2 = (1LL << (2 * S)) % mod;
+    for (int i = 0; i < sz; i++) {
+        ll x0 = llround(r0[i].real()) % mod, x1 = llround(r0[i].imag()) % mod;
+        ll y0 = llround(r1[i].real()) % mod, y1 = llround(r1[i].imag()) % mod;
+        res[i] = ((x0 + ((x1 + y0) % mod) * b1 + y1 * b2) % mod + mod) % mod;
+    }
+    return res;
 }

@@ -10,6 +10,11 @@
 #include <bits/stdc++.h>  /** keep-include */
 using namespace std;
 
+using ll = long long;
+using ld = long double;
+#define MOD 1000000007
+#define MOD2 998244353
+
 #define int long long
 #define double long double
 #define endl '\n'

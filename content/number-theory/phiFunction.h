@@ -17,14 +17,8 @@
  */
 #pragma once
 
-const int LIM = 5000000;
-int phi[LIM];
-
-void calculatePhi() {
-  for (int i = 0; i < (LIM); ++i)
-    phi[i] = i & 1 ? i : i / 2;
-  for (int i = 3; i < LIM; i += 2)
-    if (phi[i] == i)
-      for (int j = i; j < LIM; j += i)
-        phi[j] -= phi[j] / i;
+void phi_1_to_n(vector<int>& phi){
+    int n = phi.size()-1;
+    for(int i = 0; i <= n; i++) phi[i] = i;
+    for(int i = 2; i <= n; i++) if(phi[i] == i) for(int j = i; j <= n; j += i) phi[j] -= phi[j]/i;
 }

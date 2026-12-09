@@ -1,75 +1,73 @@
 /**
- * Author: chilli, SJTU, pajenegod
- * Date: 2020-03-04
+ * Author: Works on My Machine - IIT Delhi
  * License: CC0
- * Source: own
- * Description: Pollard-rho randomized factorization algorithm. Returns prime
- * factors of a number, in arbitrary order (e.g. 2299 -> \{11, 19, 11\}).
- * Time: $O(n^{1/4})$, less for numbers with small factors.
- * Status: stress-tested
- *
- * Details: This implementation uses the improvement described here
- * (https://en.wikipedia.org/wiki/Pollard%27s_rho_algorithm#Variants), where
- * one can accumulate gcd calls by some factor (40 chosen here through
- * exhaustive testing). This improves performance by approximately 6-10x
- * depending on the inputs and speed of gcd. Benchmark found here:
- * (https://ideone.com/nGGD9T)
- *
- * GCD can be improved by a factor of 1.75x using Binary GCD
- * (https://lemire.me/blog/2013/12/26/fastest-way-to-compute-the-greatest-common-divisor/).
- * However, with the gcd accumulation the bottleneck moves from the gcd calls
- * to the modmul. As GCD only constitutes ~12% of runtime, speeding it up
- * doesn't matter so much.
- *
- * This code can probably be sped up by using a faster mod mul - potentially
- * montgomery reduction on 128 bit integers.
- * Alternatively, one can use a quadratic sieve for an asymptotic improvement,
- * which starts being faster in practice around 1e13.
- *
- * Brent's cycle finding algorithm was tested, but doesn't reduce modmul calls
- * significantly.
- *
- * Subtle implementation notes:
- * - prd starts off as 2 to handle the case n = 4; it's harmless for other n
- *   since we're guaranteed that n > 2. (Pollard rho has problems with prime
- *   powers in general, but all larger ones happen to work.)
- * - t starts off as 30 to make the first gcd check come earlier, as an
- *   optimization for small numbers.
- * - we vary f between restarts because the cycle finding algorithm does not
- *   find the first element in the cycle but rather one at distance k*|cycle|
- *   from the start, and that can result in continual failures if all cycles
- *   have the same size for all prime factors. E.g. fixing f(x) = x^2 + 1 would
- *   loop infinitely for n = 352523 * 352817, where all cycles have size 821.
- * - we operate on residues in [i, n + i) which modmul is not designed to
- *   handle, but specifically modmul(x, x) still turns out to work for small
- *   enough i. (With reference to the proof in modmul-proof.tex, the argument
- *   for "S is in [-c, 2c)" goes through unchanged, while S < 2^63 now follows
- *   from S < 2c and S = x^2 (mod c) together implying S < c + i^2.)
+ * Description: Pollard-rho (Brent) factorization. factorize(n, f) appends the prime factors of n to f with multiplicity, sorted (e.g. 2299 $\to$ \{11, 11, 19\}).
+ * Time: O(n^{1/4})
  */
 #pragma once
 
-#include "ModMulLL.h"
 #include "MillerRabin.h"
 
-unsigned long long pollard(unsigned long long n) {
-  unsigned long long x = 0, y = 0, t = 30, prd = 2, i = 1, q;
-  auto f = [&](unsigned long long x) { return modmul(x, x, n) + i; };
-  while (t++ % 40 || __gcd(prd, n) == 1) {
-    if (x == y)
-      x = ++i, y = f(x);
-    if ((q = modmul(prd, max(x, y) - min(x, y), n)))
-      prd = q;
-    x = f(x), y = f(f(y));
-  }
-  return __gcd(prd, n);
+// @return a random integer between 0 and MAX_VAL 
+long long rng(long long MAX_VAL) {
+	static std::mt19937_64 gen(
+	    std::chrono::steady_clock::now().time_since_epoch().count());
+	return std::uniform_int_distribution<long long>(0, MAX_VAL)(gen);
 }
-vector<unsigned long long> factor(unsigned long long n) {
-  if (n == 1)
-    return {};
-  if (isPrime(n))
-    return {n};
-  unsigned long long x = pollard(n);
-  auto l = factor(x), r = factor(n / x);
-  l.insert(l.end(), begin(r), end(r));
-  return l;
+
+ll brent(ll n) {
+    if ((n & 1) == 0) return 2;
+    ll x = rng(n - 3) + 2; // [2, n - 1]
+    ll c = rng(n - 2) + 1; // [1, n - 1]
+    ll y = x, g = 1, r = 1, q = 1, ys = 0;
+    const ll m = 128;
+    while (g == 1) {
+        x = y;
+        for (ll i = 0; i < r; i++) 
+            y = ((__uint128_t)y * y + c) % n;
+        ll k = 0;
+        while (k < r && g == 1) {
+            ys = y;
+            for (ll i = 0; i < min(m, r - k); i++) {
+                y = ((__uint128_t)y * y + c) % n;
+                q = (__uint128_t)q * abs(x - y) % n;
+            }
+            g = std::gcd(q, n);
+            k += m;
+        }
+        r <<= 1;
+    }
+
+    if (g == n) {
+        do {
+            ys = ((__uint128_t)ys * ys + c) % n;
+            g = std::gcd(abs(x - ys), n);
+        } while (g == 1);
+    }
+    return g == n ? brent(n) : g;
+}
+
+void factorize(ll n, vector<ll>& factors) {
+    if (n <= 1) return;
+    static const int small_primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29};
+    for (int p : small_primes) {
+        if ((ll)p * p > n) break;
+        while (n % p == 0) {
+            factors.push_back(p);
+            n /= p;
+        }
+    }
+    if(n == 1) return;
+    auto dfs = [&](auto& self, ll cur) -> void {
+        if (cur == 1) return;
+        if (MillerRabin(cur)) {
+            factors.push_back(cur);
+            return;
+        }
+        ll d = brent(cur);
+        self(self, d);
+        self(self, cur / d);
+    };
+    dfs(dfs, n);
+    sort(factors.begin(), factors.end());
 }

@@ -1,54 +1,33 @@
 /**
- * Author: Simon Lindholm
- * Date: 2016-08-27
+ * Author: Works on My Machine - IIT Delhi
  * License: CC0
- * Source: own work
- * Description: Solves $Ax = b$ over $\mathbb F_2$. If there are multiple solutions, one is returned arbitrarily.
- *  Returns rank, or -1 if no solutions. Destroys $A$ and $b$.
- * Time: O(n^2 m)
- * Status: bruteforce-tested for n, m <= 4
+ * Description: Solves $Ax = b$ over $\mathbb F_2$. Row i of a holds A in bits $0..m-1$ and b in bit m. Returns 0 (no solution), 1 (unique) or 2 (infinitely many; ans is one of them).
+ * Time: O(n^2 m / 64)
  */
 #pragma once
 
-int solveLinear(vector<bitset<1000>> &A, vector<int> &b, bitset<1000> &x, int m) {
-  int n = static_cast<int>((A).size()), rank = 0, br;
-  assert(m <= static_cast<int>((x).size()));
-  vector<int> col(m);
-  iota(begin(col), end(col), 0);
-  for (int i = 0; i < (n); ++i) {
-    for (br = i; br < n; ++br)
-      if (A[br].any())
-        break;
-    if (br == n) {
-      for (int j = i; j < (n); ++j)
-        if (b[j])
-          return -1;
-      break;
+const int N = 1e4;
+int xor_gauss(vector<bitset<N>>& a, bitset<N>& ans, int n, int m) {
+    vector<int> where (m, -1);
+    for(int col=0, row=0; col<m && row<n; ++col) {
+        for(int i=row; i<n; ++i)
+            if(a[i][col]) {
+                swap(a[i], a[row]);
+                break;
+            }
+        if(!a[row][col]) continue;
+        where[col] = row;
+        for(int i = 0; i < n; ++i) if(i != row && a[i][col]) a[i] ^= a[row];
+        ++row;
     }
-    int bc = (int)A[br]._Find_next(i - 1);
-    swap(A[i], A[br]);
-    swap(b[i], b[br]);
-    swap(col[i], col[bc]);
-    for (int j = 0; j < (n); ++j)
-      if (A[j][i] != A[j][bc]) {
-        A[j].flip(i);
-        A[j].flip(bc);
-      }
-    for (int j = i + 1; j < (n); ++j)
-      if (A[j][i]) {
-        b[j] ^= b[i];
-        A[j] ^= A[i];
-      }
-    rank++;
-  }
-
-  x = bitset<1000>();
-  for (int i = rank; i--;) {
-    if (!b[i])
-      continue;
-    x[col[i]] = 1;
-    for (int j = 0; j < (i); ++j)
-      b[j] ^= A[j][i];
-  }
-  return rank; // (multiple solutions if rank < m)
+    ans.reset();
+    for (int i=0; i<m; ++i) if (where[i] != -1) ans[i] = a[where[i]][m];
+    for (int i=0; i<n; ++i) {
+        int sum = 0;
+        for (int j=0; j<m; ++j)
+        sum ^= ans[j]&a[i][j];
+        if (sum != a[i][m]) return 0; // no solution //
+    }
+    for (int i=0; i<m; ++i) if (where[i] == -1) return 2; // infinite solution //
+    return 1; // unique solution //
 }

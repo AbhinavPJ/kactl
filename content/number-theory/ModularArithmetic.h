@@ -28,7 +28,7 @@ struct Mod {
     return *this * invert(b);
   }
   Mod invert(Mod a) {
-    long long x, y, g = euclid(a.x, mod, x, y);
+    long long x, y, g = extended_gcd(a.x, mod, x, y);
     assert(g == 1);
     return x;
   }
