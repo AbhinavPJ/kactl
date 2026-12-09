@@ -3,33 +3,31 @@
  * Date: 2009-10-28
  * License: CC0
  * Source:
- * Description: Simple bipartite matching algorithm. Graph $g$ should be a list
- * of neighbors of the left partition, and $btoa$ should be a vector full of
- * -1's of the same size as the right partition. Returns the size of
- * the matching. $btoa[i]$ will be the match for vertex $i$ on the right side,
- * or $-1$ if it's not matched.
+ * Description: Simple bipartite matching. adj[u] lists the right-side neighbours v of left node u.
+ * match should be a vector of -1's with the size of the right side; afterwards match[v] is the left node matched to v, or -1.
+ * Returns the size of the matching.
  * Time: O(VE)
- * Usage: vector<int> btoa(m, -1); dfsMatching(g, btoa);
+ * Usage: vector<int> match(m, -1); dfsMatching(adj, match);
  * Status: works
  */
 #pragma once
-bool find(int j, vector<vector<int>> &g, vector<int> &btoa, vector<int> &vis) {
-  if (btoa[j] == -1) return 1;
-  vis[j] = 1; int di = btoa[j];
-  for (int e : g[di])
-    if (!vis[e] && find(e, g, btoa, vis)) {
-      btoa[e] = di; return 1;
+bool find(int v, vector<vector<int>> &adj, vector<int> &match, vector<int> &vis) {
+  if (match[v] == -1) return 1;
+  vis[v] = 1; int u = match[v];
+  for (int v2 : adj[u])
+    if (!vis[v2] && find(v2, adj, match, vis)) {
+      match[v2] = u; return 1;
     }
   return 0;
 }
-int dfsMatching(vector<vector<int>> &g, vector<int> &btoa) {
+int dfsMatching(vector<vector<int>> &adj, vector<int> &match) {
   vector<int> vis;
-  for (int i = 0; i < (int)g.size(); ++i) {
-    vis.assign(btoa.size(), 0);
-    for (int j : g[i])
-      if (find(j, g, btoa, vis)) {
-        btoa[j] = i; break;
+  for (int u = 0; u < (int)adj.size(); u++) {
+    vis.assign(match.size(), 0);
+    for (int v : adj[u])
+      if (find(v, adj, match, vis)) {
+        match[v] = u; break;
       }
   }
-  return (int)btoa.size() - (int)count(begin(btoa), end(btoa), -1);
+  return (int)match.size() - (int)count(match.begin(), match.end(), -1);
 }

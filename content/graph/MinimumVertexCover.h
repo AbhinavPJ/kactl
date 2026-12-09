@@ -9,26 +9,26 @@
  */
 #pragma once
 #include "DFSMatching.h"
-vector<int> cover(vector<vector<int>> &g, int n, int m) {
+vector<int> cover(vector<vector<int>> &adj, int n, int m) {
   vector<int> match(m, -1);
-  int res = dfsMatching(g, match);
+  int res = dfsMatching(adj, match);
   vector<bool> lfound(n, true), seen(m);
-  for (int it : match)
-    if (it != -1) lfound[it] = false;
+  for (int u : match)
+    if (u != -1) lfound[u] = false;
   vector<int> q, cover;
-  for (int i = 0; i < n; ++i)
-    if (lfound[i]) q.push_back(i);
+  for (int u = 0; u < n; u++)
+    if (lfound[u]) q.push_back(u);
   while (!q.empty()) {
-    int i = q.back(); q.pop_back();
-    lfound[i] = 1;
-    for (int e : g[i])
-      if (!seen[e] && match[e] != -1)
-        seen[e] = true, q.push_back(match[e]);
+    int u = q.back(); q.pop_back();
+    lfound[u] = 1;
+    for (int v : adj[u])
+      if (!seen[v] && match[v] != -1)
+        seen[v] = true, q.push_back(match[v]);
   }
-  for (int i = 0; i < n; ++i)
-    if (!lfound[i]) cover.push_back(i);
-  for (int i = 0; i < m; ++i)
-    if (seen[i]) cover.push_back(n + i);
+  for (int u = 0; u < n; u++)
+    if (!lfound[u]) cover.push_back(u);
+  for (int v = 0; v < m; v++)
+    if (seen[v]) cover.push_back(n + v);
   assert((int)cover.size() == res);
   return cover;
 }

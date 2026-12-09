@@ -12,16 +12,15 @@
  */
 #pragma once
 const long long inf = 1LL << 62;
-void floydWarshall(vector<vector<long long>> &m) {
-  int n = (int)m.size();
-  for (int i = 0; i < n; ++i)
-    m[i][i] = min(m[i][i], 0LL);
-  for (int k = 0; k < n; ++k)
-    for(int i=0;i<n;++i) for(int j=0;j<n;++j)
-      if (m[i][k] != inf && m[k][j] != inf)
-        m[i][j] = min(m[i][j], max(m[i][k] + m[k][j], -inf));
-  for (int k = 0; k < n; ++k) if (m[k][k] < 0)
-    for(int i=0;i<n;++i) for(int j=0;j<n;++j)
-      if (m[i][k] != inf && m[k][j] != inf)
-        m[i][j] = -inf;
+void floydWarshall(vector<vector<long long>> &d) {
+  int n = (int)d.size();
+  for (int u = 0; u < n; u++)
+    d[u][u] = min(d[u][u], 0LL);
+  for (int k = 0; k < n; k++)
+    for (int u = 0; u < n; u++) for (int v = 0; v < n; v++)
+      if (d[u][k] != inf && d[k][v] != inf)
+        d[u][v] = min(d[u][v], max(d[u][k] + d[k][v], -inf));
+  for (int k = 0; k < n; k++) if (d[k][k] < 0)
+    for (int u = 0; u < n; u++) for (int v = 0; v < n; v++)
+      if (d[u][k] != inf && d[k][v] != inf) d[u][v] = -inf;
 }

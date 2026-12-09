@@ -16,25 +16,25 @@
 #pragma once
 #include "../data-structures/LazySegmentTree.h"
 template <bool VALS_EDGES> struct HLD {
-  int N, tim = 0; vector<vector<int>> adj;
+  int n, tim = 0; vector<vector<int>> adj;
   vector<int> par, siz, rt, pos, init;
   LazySegmentTree tree;
   HLD(vector<vector<int>> adj_)
-    : N(adj_.size()), adj(adj_), par(N, -1),
-    siz(N,1),rt(N),pos(N),init(N),tree(init) {
+    : n(adj_.size()), adj(adj_), par(n, -1),
+    siz(n,1),rt(n),pos(n),init(n),tree(init) {
     dfsSz(0); dfsHld(0);
   }
-  void dfsSz(int v) {
-    for (int &u : adj[v]) {
-      adj[u].erase(find(begin(adj[u]), end(adj[u]), v));
-      par[u] = v; dfsSz(u); siz[v] += siz[u];
-      if (siz[u] > siz[adj[v][0]]) swap(u, adj[v][0]);
+  void dfsSz(int u) {
+    for (int &v : adj[u]) {
+      adj[v].erase(find(begin(adj[v]), end(adj[v]), u));
+      par[v] = u; dfsSz(v); siz[u] += siz[v];
+      if (siz[v] > siz[adj[u][0]]) swap(v, adj[u][0]);
     }
   }
-  void dfsHld(int v) {
-    pos[v] = tim++;
-    for (int u : adj[v])
-      rt[u]=u==adj[v][0]?rt[v]:u, dfsHld(u);
+  void dfsHld(int u) {
+    pos[u] = tim++;
+    for (int v : adj[u])
+      rt[v]=v==adj[u][0]?rt[u]:v, dfsHld(v);
   }
   template <class B> void process(int u, int v, B op) {
     for (;; v = par[rt[v]]) {

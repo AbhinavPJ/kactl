@@ -15,7 +15,7 @@
 vector<pair<int, int>> compressTree(BinaryLCA &lca, const vector<int> &subset) {
   static vector<int> rev; rev.resize(lca.n);
   vector<int> li = subset, &T = lca.tin;
-  auto cmp = [&](int a, int b) { return T[a] < T[b]; };
+  auto cmp = [&](int u, int v) { return T[u] < T[v]; };
   sort(begin(li), end(li), cmp);
   int m = (int)li.size() - 1;
   for (int i = 0; i < m; ++i)

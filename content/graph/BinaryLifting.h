@@ -8,31 +8,31 @@
  */
 #pragma once
 struct BinaryLCA {
-  int n, lim; vvi adj;
-  vi depth, tin; // tin = dfs entry time
-  int T = 0; vvi lca;
-  BinaryLCA(int n1, vvi &adjList) {
+  int n, lim; vector<vector<int>> adj;
+  vector<int> depth, tin; // tin = dfs entry time
+  int T = 0; vector<vector<int>> lca;
+  BinaryLCA(int n1, vector<vector<int>> &adjList) {
     n = n1; lim = (int)log2(n)+1;
     adj = adjList; depth.resize(n, 0);
-    tin.resize(n); lca.assign(n, vi(lim, -1));
+    tin.resize(n); lca.assign(n, vector<int>(lim, -1));
   }
-  void dfs(int v, int p) { //starting from node 1
-    tin[v] = T++; lca[v][0] = p;
+  void dfs(int u, int p) { //starting from node 1
+    tin[u] = T++; lca[u][0] = p;
     for (int i = 1; i < lim; ++i)
-      if (lca[v][i - 1] != -1)
-        lca[v][i] = lca[lca[v][i - 1]][i - 1];
-    for (int u : adj[v]) if (u != p)
-      depth[u] = depth[v] + 1, dfs(u, v);
+      if (lca[u][i - 1] != -1)
+        lca[u][i] = lca[lca[u][i - 1]][i - 1];
+    for (int v : adj[u]) if (v != p)
+      depth[v] = depth[u] + 1, dfs(v, u);
   }
-  int getLCA(int a, int b) {
-    if (depth[a] < depth[b]) swap(a, b);
-    int diff = depth[a] - depth[b];
+  int getLCA(int u, int v) {
+    if (depth[u] < depth[v]) swap(u, v);
+    int diff = depth[u] - depth[v];
     for (int i = 0; i < lim; ++i)
-      if ((diff >> i) & 1) a = lca[a][i];
-    if (a == b) return a;
+      if ((diff >> i) & 1) u = lca[u][i];
+    if (u == v) return u;
     for (int i = lim - 1; i >= 0; --i)
-      if (lca[a][i]!=-1&&lca[a][i]!=lca[b][i])
-        a = lca[a][i], b = lca[b][i];
-    return lca[a][0];
+      if (lca[u][i]!=-1&&lca[u][i]!=lca[v][i])
+        u = lca[u][i], v = lca[v][i];
+    return lca[u][0];
   }
 };

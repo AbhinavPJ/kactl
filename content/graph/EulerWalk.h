@@ -1,39 +1,24 @@
 /**
  * Author: Simon Lindholm
- * Date: 2019-12-31
  * License: CC0
  * Source: folklore
- * Description: Eulerian undirected/directed path/cycle algorithm.
- * Input should be a vector of (dest, global edge index), where
- * for undirected graphs, forward/backward edges have the same index.
- * Returns a list of nodes in the Eulerian path/cycle with src at both start and end, or
- * empty list if no cycle/path exists.
- * To get edge indices back, add .second to s and ret.
+ * Description: Euler path/cycle (uses every edge exactly once) by Hierholzer's algorithm.
+ * adj[u] holds (v, edge id), ids 0..m-1. Undirected: add {v, i} to adj[u] and {u, i} to adj[v];
+ * directed: only to adj[u]. Returns the nodes of the walk starting at s, or an empty list if none exists.
+ * For a path (not cycle) s must be an odd-degree node (undirected) or have out-deg = in-deg + 1 (directed).
  * Time: O(V + E)
- * Status: stress-tested
  */
 #pragma once
-
-vector<int> eulerWalk(vector<vector<pair<int, int>>> &gr, int nedges, int src = 0) {
-  int n = static_cast<int>((gr).size());
-  vector<int> D(n), its(n), eu(nedges), ret, s = {src};
-  D[src]++; // to allow Euler paths, not just cycles
-  while (!s.empty()) {
-    int x = s.back(), y, e, &it = its[x], end = static_cast<int>((gr[x]).size());
-    if (it == end) {
-      ret.push_back(x);
-      s.pop_back();
-      continue;
-    }
-    tie(y, e) = gr[x][it++];
-    if (!eu[e]) {
-      D[x]--, D[y]++;
-      eu[e] = 1;
-      s.push_back(y);
-    }
+vector<int> eulerWalk(vector<vector<pair<int, int>>> &adj, int m, int s = 0) {
+  int n = adj.size();
+  vector<int> deg(n), it(n), used(m), ret, st = {s};
+  deg[s]++; // to allow Euler paths, not just cycles
+  while (!st.empty()) {
+    int u = st.back();
+    if (it[u] == (int)adj[u].size()) { ret.push_back(u); st.pop_back(); continue; }
+    auto [v, id] = adj[u][it[u]++];
+    if (!used[id]) deg[u]--, deg[v]++, used[id] = 1, st.push_back(v);
   }
-  for (int x : D)
-    if (x < 0 || static_cast<int>((ret).size()) != nedges + 1)
-      return {};
+  for (int x : deg) if (x < 0 || (int)ret.size() != m + 1) return {};
   return {ret.rbegin(), ret.rend()};
 }

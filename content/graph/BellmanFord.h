@@ -3,32 +3,27 @@
  * Date: 2015-02-23
  * License: CC0
  * Source: http://en.wikipedia.org/wiki/Bellman-Ford_algorithm
- * Description: Calculates shortest paths from $s$ in a graph that might have negative edge weights.
- * Unreachable nodes get dist = inf; nodes reachable through negative-weight cycles get dist = -inf.
+ * Description: Shortest paths from $s$ with possibly negative weights. edges holds \{w, u, v\} on nodes 0..n-1.
+ * Returns d: d[v] = inf if unreachable, -inf if reachable through a negative cycle. par[v] is the previous node on a shortest path.
  * Assumes $V^2 \max |w_i| < \tilde{} 2^{63}$.
  * Time: O(VE)
  * Status: Tested on kattis:shortestpath3
  */
 #pragma once
 const long long inf = LLONG_MAX;
-struct Ed {
-  int a, b, w, s() { return a < b ? a : -a; }
-};
-struct Node {
-  long long dist = inf; int prev = -1;
-};
-void bellmanFord(vector<Node> &nodes, vector<Ed> &eds, int s) {
-  nodes[s].dist = 0;
-  sort(begin(eds), end(eds), [](Ed a, Ed b) { return a.s() < b.s(); });
-  int lim = (int)nodes.size() / 2 + 2; // /3+100 with shuffled vertices
-  for (int i = 0; i < lim; ++i)
-    for (Ed ed : eds) {
-      Node cur=nodes[ed.a], &dest=nodes[ed.b];
-      if (abs(cur.dist) == inf) continue;
-      long long d = cur.dist + ed.w;
-      if (d < dest.dist) dest.prev = ed.a, dest.dist = i < lim - 1 ? d : -inf;
+vector<long long> bellmanFord(int n, vector<array<long long, 3>> edges, int s, vector<int>& par) {
+  vector<long long> d(n, inf); par.assign(n, -1); d[s] = 0;
+  auto key = [](auto& e) { return e[1] < e[2] ? e[1] : -e[1]; };
+  sort(edges.begin(), edges.end(), [&](auto& a, auto& b) { return key(a) < key(b); });
+  int lim = n / 2 + 2; // /3+100 with shuffled vertices
+  for (int i = 0; i < lim; i++)
+    for (auto [w, u, v] : edges) {
+      if (abs(d[u]) == inf) continue;
+      long long nd = d[u] + w;
+      if (nd < d[v]) par[v] = u, d[v] = i < lim - 1 ? nd : -inf;
     }
-  for (int i = 0; i < lim; ++i)
-    for (Ed e : eds)
-      if (nodes[e.a].dist == -inf) nodes[e.b].dist = -inf;
+  for (int i = 0; i < lim; i++)
+    for (auto [w, u, v] : edges)
+      if (d[u] == -inf) d[v] = -inf;
+  return d;
 }
